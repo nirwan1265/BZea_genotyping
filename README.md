@@ -13,6 +13,7 @@ This repository goes from raw paired-end reads of **pooled, low-coverage (~0.8×
 
 - **Donor DNA:** the lines carry 8.0% donor alleles instead of the 12.5% expected; the whole shortfall is in DONOR (homozygous teosinte: 4.93% of the genome vs 9.38% expected), while SEG is as expected (6.24% vs 6.25%). Why: [2.8.1](#281-why-is-there-less-donor-dna-than-expected).
 - **Validation:** targeted sequencing of 83 plots agrees with our calls where it can classify a tract (≥ 1 Mb; three bad samples left out): 96.6% of B73, 95.2% of DONOR and 85.8% of SEG tracts, in every taxon. See [2.9.1](#291-independent-check-targeted-sequencing-of-83-plots).
+- **Packages:** the introgression caller is the Python package [kintro](kintro), and the QTL mapping (Section 3) is the R package [kintroQTL](kintroQTL). Both give the same results as the scripts in `final_script/`.
 - **QTL:** 81 QTL hold in the joint model across 12 traits; 72 of them are also found by a stepwise mixed model. Overview table and every trait: [3.6](#36-results).
 
 ## Contents

@@ -1,0 +1,20 @@
+Package: kintroQTL
+Title: Introgression QTL Mapping from k-mer Ancestry Calls
+Version: 0.1.0
+Authors@R: person("Nirwan", "Tandukar", email = "tandukar.nirwan@gmail.com", role = c("aut", "cre"))
+Description: Maps QTL in backcross-derived introgression populations from the
+    B73 / SEG / DONOR window calls of the 'kintro' k-mer caller. Turns the calls
+    into a donor-dose matrix and leave-one-chromosome-out kinship, scans the
+    genome with linear mixed models fitted by 'GridLMM' (Runcie and Crawford 2019,
+    <doi:10.1371/journal.pgen.1007978>), with an optional dominance test, sets
+    genome-wide thresholds by permutation within strata, calls peaks with support
+    intervals, and fits all QTL jointly with 'qtl2' (Broman et al. 2019) to give
+    conditional effects and per-taxon effects.
+License: Apache License (== 2.0)
+Encoding: UTF-8
+Depends: R (>= 4.0)
+Imports: GridLMM, qtl2, data.table, stats, utils
+Suggests: ggplot2, testthat (>= 3.0.0)
+Remotes: deruncie/GridLMM
+Config/testthat/edition: 3
+RoxygenNote: 7.3.1

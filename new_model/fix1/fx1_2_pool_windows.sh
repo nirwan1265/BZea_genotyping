@@ -4,9 +4,9 @@
 #SBATCH --error=logs/fx1_2_pools.%A_%a.err
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
-#SBATCH --cpus-per-task=8
-#SBATCH --time=02:00:00   # 2 pools; step 17 counted 4 pools in ~40 min. A short limit lets Slurm backfill
-#SBATCH --mem=48G
+#SBATCH --cpus-per-task=4
+#SBATCH --time=03:00:00   # short limit so Slurm can backfill
+#SBATCH --mem=24G
 ##SBATCH --partition=compute   # uncomment and set if your account needs a partition
 # =============================================================================
 # fix1 / 2 — informative-k-mer windows for every pool, whole genome (FX_POOLS_PER_TASK pools per task).
@@ -20,7 +20,9 @@ set -euo pipefail
 HERE=$(cd "${SLURM_SUBMIT_DIR:-$PWD}" && pwd)
 source "${HERE}/../../final_script/config.sh"; source "${HERE}/fx1_config.sh"
 need kmc kmc_tools kcftools awk gzip
-CPUS=${SLURM_CPUS_PER_TASK:-8}
+CPUS=${SLURM_CPUS_PER_TASK:-4}
+# KMC RAM (-m, GB): the job's memory minus 8 GB for the rest, at least 4 (more RAM only makes KMC faster)
+KMC_MEM=$(( ${SLURM_MEM_PER_NODE:-24576} / 1024 - 8 )); (( KMC_MEM >= 4 )) || KMC_MEM=4
 IDX=${SLURM_ARRAY_TASK_ID:-${1:?usage: bash $0 <task index>}}
 for T in "${FX_TAXA[@]}"; do [[ -s ${FX}/sets/B73_inf_${T}.kmc_pre ]] || die "missing ${FX}/sets/B73_inf_${T} (fx1_1)"; done
 mapfile -t POOLS < <(fx_pools)
@@ -40,7 +42,7 @@ one_pool() {
     R1=${FASTQ_DIR}/filtered_S${plate}/${S}/${S}_paired_R1.fq.gz; R2=${R1/_R1/_R2}
     if [[ ! -s $R1 || ! -s $R2 ]]; then echo "${S}: MISSING FASTQ ${R1}"; rm -rf "$TMP"; return 0; fi
     printf '%s\n%s\n' "$R1" "$R2" > "${TMP}/fqlist"
-    kmc -k"$KMER_K" -m40 -t"$CPUS" -ci1 -p9 -fq @"${TMP}/fqlist" "${TMP}/reads" "$TMP" > "${TMP}/kmc_reads.log" 2>&1 || return 1
+    kmc -k"$KMER_K" -m"$KMC_MEM" -t"$CPUS" -ci1 -p9 -fq @"${TMP}/fqlist" "${TMP}/reads" "$TMP" > "${TMP}/kmc_reads.log" 2>&1 || return 1
     reads=${TMP}/reads
   fi
   for T in "${sets[@]}"; do
@@ -50,7 +52,7 @@ one_pool() {
     kmc_tools transform "${TMP}/u" dump "${TMP}/u.txt" || return 1
     awk '{print ">k\n" $1}' "${TMP}/u.txt" > "${TMP}/u.fa" || return 1
     rm -f "${TMP}/u.txt" "${TMP}"/u.kmc_*
-    kmc -k"$KMER_K" -m40 -t"$CPUS" -ci1 -fm "${TMP}/u.fa" "${TMP}/u2" "$TMP" > "${TMP}/kmc_u2.log" 2>&1 || return 1
+    kmc -k"$KMER_K" -m"$KMC_MEM" -t"$CPUS" -ci1 -fm "${TMP}/u.fa" "${TMP}/u2" "$TMP" > "${TMP}/kmc_u2.log" 2>&1 || return 1
     rm -f "${TMP}/u.fa"
     kcftools getVariations -r "${KMER_DIR}/B73_chr1-10.fa" -k "${TMP}/u2" -o "${TMP}/${S}.kcf" -s "$S" -f window -w "$KMER_WINDOW" -t "$CPUS" > "${TMP}/kcftools.log" 2>&1 || return 1
     kcftools kcf2tsv -i "${TMP}/${S}.kcf" -o "${TMP}/${S}" -s "$S" > /dev/null 2>&1 || return 1

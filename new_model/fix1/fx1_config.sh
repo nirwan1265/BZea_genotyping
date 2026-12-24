@@ -11,7 +11,7 @@ FX_TAXA=(Zd Zh Zl Zv Zx)
 # DONOR levels for the windows that keep the old counts (e.g. new_model/20c's taxon levels)
 FX_RUN=${FX_RUN:-}; FX_LEVEL_DIR=${FX_LEVEL_DIR:-}
 FXR=${FX}${FX_RUN:+/${FX_RUN}}                           # outputs of steps 4-6 (hmm/, introgression/, checks)
-FX_POOLS_PER_TASK=2                                      # pools per array task in fx1_2 (array = ceil(pools / 2))
+FX_POOLS_PER_TASK=${FX_POOLS_PER_TASK:-4}             # pools per array task in fx1_2 (array = ceil(pools / 4) = 349 tasks)
 # fx1_3: a window of a taxon switches to the informative k-mers only if it has >= FX_MIN_NEW of them in B73,
 # both contrasts can be measured (>= FX_MIN_POOLS pools called DONOR there, >= 5 B73 pools/controls),
 # and the new contrast is >= FX_GAIN x the old one.

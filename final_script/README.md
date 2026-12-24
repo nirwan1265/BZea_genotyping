@@ -429,7 +429,7 @@ These are expected plant fractions; single plants inside a pool can't be genotyp
 | Zx | 45 | 573 | 3.24% | 7.39% | 9.01% | 30.5% (29.1–31.9) |
 | *Expected* | | | *3.13%* | *10.94%* | *12.50%* | *22.2%* |
 
-BB, donor alleles and AB/(AB+BB) differ from the expectation at p < 0.0002 in every taxon. Zh (2 families), Zl (5) and Zd (6) have few families, so their intervals are less reliable. These families are teosinte plants (step 22 `--family_level teosinte`; files `stats_overall_teosinte_plant.tsv`, `stats_by_chrom_teosinte_plant.tsv`, which gives the same measures per chromosome). Step 22 now groups by F1 plant by default (`stats_overall.tsv`, `stats_by_chrom.tsv`).
+BB, donor alleles and AB/(AB+BB) differ from the expectation at p < 0.0002 in every taxon. Zh (2 families), Zl (5) and Zd (6) have few families, so their intervals are less reliable. These families are teosinte plants (step 22 `--family_level teosinte`; files `stats_overall_teosinte_plant.tsv`, `stats_by_chrom_teosinte_plant.tsv`, which gives the same measures per chromosome). Step 22 now groups by F1 plant by default (`stats_overall.tsv`, `stats_by_chrom.tsv`; 388 F1 plants: Zd 28, Zh 10, Zl 19, Zv 151, Zx 180). By F1 plant the overall numbers are the same; Zh's SEG (p = 0.52) and Zl's (p = 0.23) no longer differ from the expectation, Zd's still does (p = 0.0002). The main README (2.8) uses the F1-plant numbers.
 
 **What it shows.**
 - **Het is as expected.** AB (3.12%) and SEG (6.23%) don't differ from the BC2S3 expectation (p = 0.93).

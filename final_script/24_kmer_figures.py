@@ -150,7 +150,8 @@ def main():
     a1.axhline(st["ALL"]["DONOR_ALLELES"][0], color=INK2, lw=1, zorder=2)
     a1.annotate(f"all pools {st['ALL']['DONOR_ALLELES'][0]:.1f}%", (len(rows) - 0.2, st["ALL"]["DONOR_ALLELES"][0]), xytext=(4, 0),
                 textcoords="offset points", va="center", fontsize=8.5, color=INK2)
-    a1.set_ylabel("Donor alleles (% of genome)"); a1.set_ylim(0, 18)
+    top = max(18.0, max(r[3] for r in rows)) * 1.32           # head room for the legend above the tallest bar
+    a1.set_ylabel("Donor alleles (% of genome)"); a1.set_ylim(0, np.ceil(top / 2) * 2)
     a1.set_title(f"Per {famone}{sub}: donor alleles (top) and share of donor-carrying plants that are het (bottom)", loc="left")
     a2.bar(x, [r[4] for r in rows], width=0.78, color=cols, zorder=3)
     exp_line(a2, -0.8, len(rows) - 0.2, EXP["AB_OF_DONOR_PLANTS"], "expected 22.2%")
@@ -168,7 +169,7 @@ def main():
         a2.plot([idx[0] - 0.4, idx[-1] + 0.4], [-1.5, -1.5], color=COL[t], lw=3, clip_on=False, solid_capstyle="butt")
     present = [t for t in TAXA if any(r[0] == t for r in rows)]
     hs = [plt.Rectangle((0, 0), 1, 1, color=COL[t]) for t in present]
-    labs = [f"{NAME[t]}: {sum(1 for r in rows if r[0] == t)} fam., {sum(r[2] for r in rows if r[0] == t)} pools" for t in present]
+    labs = [f"{NAME[t]}: {sum(1 for r in rows if r[0] == t)} {famword}, {sum(r[2] for r in rows if r[0] == t)} pools" for t in present]
     a1.legend(hs, labs, ncol=3, fontsize=8.5, frameon=False,
               loc="upper left", bbox_to_anchor=(0, 1.0))
     fig.text(0.01, 0.005, f"Each bar is one {famone} (mean of its pools), sorted by donor alleles within taxon. "

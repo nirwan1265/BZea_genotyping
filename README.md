@@ -688,15 +688,15 @@ The figure has three groups, because these numbers are different kinds of measur
 
 ![Donor share per pool](data/introgression_fix1/figures/fig5_pool_share.png)
 
-Figures from step 24 (`24_kmer_figures.py`); the per-family values (by teosinte plant) are in `data/introgression_fix1/figures/family_values_teosinte_plant.tsv`. The tests and figures here group pools by teosinte plant (step 22 `--family_level teosinte`, `data/introgression_fix1/stats_overall_teosinte_plant.tsv`).
+Figures from step 24 (`24_kmer_figures.py`); the per-family values are in `data/introgression_fix1/figures/family_values.tsv`. The tests and figures group pools by F1 plant (388 F1 plants; step 22 `--family_level f1`, `data/introgression_fix1/stats_overall.tsv`). The earlier grouping by teosinte plant (98 teosinte plants) is kept in the `*_teosinte_plant.tsv` files.
 
 **What this shows:**
-- **SEG is as expected:** the HMM calls 6.24% of the genome SEG, against 6.25% expected for BC2S3; the bootstrap over teosinte plants finds no difference (p = 0.94). The AB estimate (3.12%) is half of SEG by construction, so it is the same result, not a second one.
+- **SEG is as expected:** the HMM calls 6.24% of the genome SEG, against 6.25% expected for BC2S3; the bootstrap over F1 plants finds no difference (p = 0.91). The AB estimate (3.12%) is half of SEG by construction, so it is the same result, not a second one.
 - **DONOR is about half of the expectation** (4.93% vs 9.38% of the genome; estimated BB 6.5% vs 10.9%; p < 0.0002 in every taxon). That deficit is the whole shortfall in donor alleles (8.0% vs 12.5%). With DONOR levels from the assemblies alone and all B73 k-mers counted, the shares are the same (2.6.6), so this does not depend on how the DONOR level is set.
 - **So a larger share of the remaining donor is estimated to be het:** 32% of donor-carrying plants are AB, against 22% expected. This is not extra het: SEG, and so AB, is as expected. The share goes up only because DONOR went down, so AB is a bigger part of a smaller total. This holds on every chromosome (29–35%).
 - **Why is DONOR low?** See [Why is there less donor DNA than expected?](#281-why-is-there-less-donor-dna-than-expected) below.
-- **Teosinte plants:** only 2 of the 98 teosinte plants reach the expected 12.5% donor alleles (Zx.0390_P2, Zx.0130_P1); 86% sit between 5% and 11%. AB/(AB+BB) is above 22% in 87 of the 98 teosinte plants, and in all teosinte plants of Zd, Zh and Zl.
-- **Small taxa:** Zd (6 teosinte plants), Zl (5) and Zh (2) come from few teosinte plants, so their intervals are less reliable. Zd's SEG (5.1%) is somewhat below the expectation (p = 0.0004), and Zh's (5.9%, p = 0.0002) and Zl's (6.8%, p = 0.03) differ from it too, Zh's because its two teosinte plants give a very narrow interval.
+- **F1 plants:** an F1 plant has a median of 2 pools (98 have only one), so single F1 plants are noisy. 52 of the 388 reach the expected 12.5% donor alleles, but only 3 of the 60 with at least 5 pools; 57% sit between 5% and 11%. AB/(AB+BB) is above 22% in 308 of the 388, and in 51 of the 57 F1 plants of Zd, Zh and Zl. (By teosinte plant: 2 of 98 reach 12.5%, and 87 of 98 are above 22%.)
+- **Small taxa:** Zd (28 F1 plants from 6 teosinte plants), Zl (19 from 5) and Zh (10 from 2) come from few plants, so their intervals are less reliable. Zd's SEG (5.1%) is below the expectation (p = 0.0002); Zh's (5.9%, p = 0.52) and Zl's (6.8%, p = 0.23) are not. Grouped by teosinte plant, Zh and Zl also looked different from the expectation (p = 0.0002 and 0.03), but only because bootstrapping 2 or 5 groups gives intervals that are too narrow.
 
 **Where in the genome the introgressions are.** Each pool's calls were put on a 100-kb grid (B73 = 0, SEG = 0.5, DONOR = 1: the share of donor alleles among the pool's plants), then averaged over all 1,266 donor pools and over 1-Mb bins. Each row is a chromosome; the colour is the share of donor alleles in that bin (8.0% on average, 12.5% expected for BC2S3):
 
@@ -711,7 +711,7 @@ The same per taxon, in 5-Mb bins along the whole genome:
 ![Donor allele share along the genome, per taxon](figures/fix1/results/introgression_landscape_by_taxon.png)
 
 - The taxa differ in where they carry teosinte. For example, *luxurians* has much more than average on chr9 (10–40 Mb: 16.2%), *huehuetenangensis* on chr3 (14.5% over the chromosome, against 8.7% in all pools), while *diploperennis* has almost none in chr5 185–193 Mb (0.3%) and chr4 100–120 Mb (0.5%), two regions where *parviglumis* still has about 7.7%.
-- The small taxa come from few teosinte plants (*huehuetenangensis* 2, *luxurians* 5, *diploperennis* 6), so a block of colour in their rows can be one family's tract carried by many pools, not a property of the taxon.
+- The small taxa come from few teosinte plants (*huehuetenangensis* 2, *luxurians* 5, *diploperennis* 6; 10, 19 and 28 F1 plants), so a block of colour in their rows can be one family's tract carried by many pools, not a property of the taxon.
 - A region with little teosinte in every taxon could mean selection or distortion against teosinte alleles there, or a region where DONOR is hard to call; we have not tested this.
 
 **Number and length of tracts per taxon.** A tract is a run of 100-kb windows in the same state. Introgressed tracts join adjacent SEG and DONOR tracts into one piece of donor DNA (as in [Tract lengths](#265-how-long-are-the-tracts)).

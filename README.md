@@ -1409,30 +1409,30 @@ So **72 of the 81 QTL are also found by the stepwise model** (agreement between 
 
 **Why the joint model stays the main result:** with tracts tens of Mb long, the stepwise search places QTL less reliably. Its refinement step moves QTL tens of Mb along the same tract (the 4 above), and it can split one region into two neighbouring windows with large opposite effects that cancel out (PH and EH at chr10 99.5 and 101.5 Mb: +16.6 and −10.9 cm for PH; BW at chr8 60.0 and 61.6 Mb). The joint model keeps every QTL at its scan peak and reports, rather than silently drops, the ones that do not hold.
 
-**Check: is each QTL carried by many families, and does it show in both years?** (`final_script/39_qtl_families_years.R`; one row per QTL in `data/introgression_fix1/checks/qtl_families_years_teosinte_plant.tsv`). The families below are **teosinte plants** (called F1 families before 24 Dec 2026); a teosinte plant can hold several F1 plants with different teosinte haplotypes. Step 39 now groups by F1 plant by default (last argument `f1`); that rerun is still to be done. A large effect carried by one or two families would rest on those families alone, whatever its p-value. For each of the 81 QTL that hold:
-- **Carriers:** accessions and teosinte plants with plots that carry teosinte at the QTL window, and the share of carrier plots in the largest family.
+**Check: is each QTL carried by many families, and does it show in both years?** (`final_script/39_qtl_families_years.R`; one row per QTL in `data/introgression_fix1/checks/qtl_families_years.tsv`). The families are **F1 plants** (accession + first two _P of the line name), so all carriers in a family share one teosinte haplotype. The earlier run grouped by teosinte plant (called F1 families before 24 Dec 2026; `qtl_families_years_teosinte_plant.tsv`). A large effect carried by one or two families would rest on those families alone, whatever its p-value. For each of the 81 QTL that hold:
+- **Carriers:** accessions and F1 plants with plots that carry teosinte at the QTL window, and the share of carrier plots in the largest family.
 - **Without the largest family:** the single-QTL effect (y ~ taxon + copies + kinship, as in the scan) with all plots of the largest carrier family left out, as a multiple of the effect with all plots.
-- **Families that agree:** in each teosinte plant with both carrier and non-carrier plots, carriers minus non-carriers; the share of families that differ in the direction of the QTL effect (50% if the QTL did nothing; single families are small and noisy, so 100% is not expected).
+- **Families that agree:** in each F1 plant with both carrier and non-carrier plots, carriers minus non-carriers; the share of families that differ in the direction of the QTL effect (50% if the QTL did nothing; single families are small and noisy, so 100% is not expected).
 - **Years:** the same model on each year's BLUEs alone: QTL with the same sign and p < 0.05 in that year. The years are the same lines in two fields, and the QTL were chosen on both years together, so this checks consistency, not independent replication.
 
-| Trait | QTL that hold | Carrier accessions | Carrier teosinte plants | Largest family's share of carriers (max) | Effect without the largest family (× all plots) | Families in the QTL's direction, median (range) | Same sign, p < 0.05: 2023 | 2025 |
+| Trait | QTL that hold | Carrier accessions | Carrier F1 plants | Largest family's share of carriers (max) | Effect without the largest family (× all plots) | Families in the QTL's direction, median (range) | Same sign, p < 0.05: 2023 | 2025 |
 |---|---|---|---|---|---|---|---|---|
-| DTS | 2 | 49–57 | 55–61 | 8% | 0.93–1.05 | 66% (62–71%) | 2 of 2 | 2 of 2 |
-| DTA | 3 | 48–57 | 53–62 | 8% | 0.97–1.09 | 68% (57–72%) | 3 of 3 | 3 of 3 |
-| ASI | 6 | 40–57 | 44–67 | 8% | 0.91–1.03 | 73% (59–85%) | 6 of 6 | 6 of 6 |
-| NBR | 3 | 47–60 | 53–67 | 7% | 0.98–1.19 | 74% (66–75%) | 2 of 3 | 3 of 3 |
-| SPAD | 3 | 51–58 | 56–65 | 7% | 0.94–1.06 | 66% (61–70%) | 3 of 3 | – |
-| PH | 10 | 45–70 | 49–78 | 8% | 0.97–1.08 | 69% (56–81%) | 10 of 10 | 10 of 10 |
-| EH | 9 | 46–65 | 51–74 | 8% | 0.97–1.09 | 67% (56–80%) | 9 of 9 | 9 of 9 |
-| EN | 12 | 38–67 | 43–76 | 8% | 0.90–1.12 | 69% (57–77%) | 11 of 12 | 11 of 12 |
-| Prolif | 9 | 38–67 | 43–76 | 8% | 0.90–1.08 | 62% (51–67%) | 9 of 9 | 9 of 9 |
-| SL | 11 | 40–65 | 45–75 | 8% | 0.89–1.09 | 70% (63–76%) | 11 of 11 | – |
-| BL | 6 | 51–65 | 55–73 | 8% | 0.91–1.14 | 66% (59–76%) | 6 of 6 | – |
-| BW | 7 | 39–64 | 41–70 | 10% | 0.85–1.07 | 69% (61–78%) | 7 of 7 | – |
-| **All** | **81** | **38–70** | **41–78** | **10%** | **0.85–1.19** | **68% (51–85%)** | **79 of 81** | **53 of 54** |
+| DTS | 2 | 49–57 | 88–101 | 3% | 0.97–1.03 | 60% (55–65%) | 2 of 2 | 2 of 2 |
+| DTA | 3 | 48–57 | 78–102 | 4% | 0.98–1.05 | 62% (50–68%) | 3 of 3 | 3 of 3 |
+| ASI | 6 | 40–57 | 67–132 | 4% | 0.83–1.02 | 64% (56–71%) | 6 of 6 | 6 of 6 |
+| NBR | 3 | 47–60 | 86–131 | 4% | 0.96–1.03 | 63% (62–70%) | 2 of 3 | 3 of 3 |
+| SPAD | 3 | 51–58 | 87–112 | 3% | 0.97–1.05 | 67% (57–68%) | 3 of 3 | – |
+| PH | 10 | 45–70 | 77–152 | 4% | 0.95–1.05 | 67% (53–79%) | 10 of 10 | 10 of 10 |
+| EH | 9 | 46–65 | 75–135 | 4% | 0.95–1.06 | 61% (55–69%) | 9 of 9 | 9 of 9 |
+| EN | 12 | 38–67 | 68–141 | 5% | 0.96–1.08 | 64% (56–73%) | 11 of 12 | 11 of 12 |
+| Prolif | 9 | 38–67 | 68–146 | 4% | 0.92–1.02 | 60% (52–66%) | 9 of 9 | 9 of 9 |
+| SL | 11 | 40–65 | 63–143 | 6% | 0.93–1.08 | 66% (56–70%) | 11 of 11 | – |
+| BL | 6 | 51–65 | 95–141 | 4% | 0.94–1.01 | 63% (54–69%) | 6 of 6 | – |
+| BW | 7 | 39–64 | 71–123 | 5% | 0.92–1.00 | 69% (54–76%) | 7 of 7 | – |
+| **All** | **81** | **38–70** | **63–152** | **6%** | **0.83–1.08** | **63% (50–79%)** | **79 of 81** | **53 of 54** |
 
-- **No QTL rests on one or two families.** Every QTL is carried by 38–70 accessions and 41–78 teosinte plants, the largest family holds at most 10% of the carriers, and leaving it out changes the effect by at most 15% (0.85–1.19 ×).
-- **Most families point the same way:** a median of 68% of families per QTL (lowest: Prolif Q4, 51%).
+- **No QTL rests on one or two families.** Every QTL is carried by 38–70 accessions and 63–152 F1 plants, the largest F1 plant holds at most 6% of the carriers, and leaving it out changes the effect by at most 17% (0.83–1.08 ×; the lowest is ASI Q9). By teosinte plant (the earlier run) it was 41–78 families, at most 10% and 0.85–1.19 ×.
+- **Most families point the same way:** a median of 63% of F1 plants per QTL (68% by teosinte plant). F1 plants are smaller groups, so their differences are noisier. In 63 of the 81 QTL more F1 plants agree than a coin would give (one-sided sign test, p < 0.05). The lowest is DTA Q2, the chr5 222 Mb peak, at 50%: no more than chance.
 - **The QTL show in both years:** 79 of 81 in 2023 and 53 of 54 in 2025 (SPAD, SL, BL and BW were measured only in 2023). Effects are about the same in 2023 and somewhat smaller in 2025 (median 0.83 × the two-year effect). The exceptions are weak in one year but have the same sign: NBR Q6 (2023: +0.06, p = 0.11; 2025: +0.12, p = 0.001), EN Q11 (2023: p = 0.11) and EN Q10 (2025: +0.04, p = 0.13; EN's heritability is lowest in 2025, 0.42).
 
 #### 3.4.2 Why some QTL show fewer taxa

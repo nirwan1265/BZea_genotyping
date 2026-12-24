@@ -273,7 +273,7 @@ In general, r(SEG) = d + (1 − d) × g. g depends on the pool's depth, so each 
 - `rho_loglik.tsv`: log-likelihood by ρ (all pools and per taxon)
 - `blocks_<GROUP>.pdf`: one page per pool. Blue = B73 (all plants AA), yellow = SEG (plants AA, AB or BB), red = DONOR (all plants BB). Colorblind-safe.
 - `introgression_viewer.html` (step 23): interactive page with drop-downs by taxon → family → pool, a family view that lines up all pools of a family, hover details, and SVG/PNG download. Also copied to `figures/introgression_viewer_round<N>.html` to commit.
-- `family_summary.tsv`: family = first two pedigree fields, e.g. `Zd.0010_P2`. Pedigree names (confirmed by the PI): in `Zv.0200_P3_P2_P1.1.1.1`, `Zv.0200` = accession, `P3` = F1 plant, `P2` = BC1 plant, `P1` = BC2 plant, `.1.1.1` = selfed line. So a "family" here is an **F1 family**: all pools from one F1 plant, which share one teosinte haplotype. Built from `pool_summary.tsv` and `SAMPLE_META` (command in section 5.5).
+- `family_summary.tsv`: family = first two pedigree fields, e.g. `Zd.0010_P2`. Pedigree names (corrected by the PI, December 2026): in `Zv.0200_P3_P2_P1.1.1.1`, `Zv.0200` = accession, `P3` = teosinte plant (and its F1 seed), `P2` = F1 plant (and its BC1 seed), `P1` = BC1 plant (and its BC2 seed), `.1.1.1` = BC2, BC2S1 and BC2S2 plants. So a "family" here is a **teosinte-plant family**: all pools from one teosinte plant, which can hold several F1 plants with different teosinte haplotypes (this file called it an F1 family before 24 Dec 2026). All pools from one F1 plant, which share one teosinte haplotype, share the first three fields (`Zd.0010_P2_P3`). Built from `pool_summary.tsv` and `SAMPLE_META` (command in section 5.5).
 - Per-pool HMM results for every ρ: `${KMER_DIR}/hmm/<SAMPLE>.npz`.
 
 ---
@@ -429,7 +429,7 @@ These are expected plant fractions; single plants inside a pool can't be genotyp
 | Zx | 45 | 573 | 3.24% | 7.39% | 9.01% | 30.5% (29.1–31.9) |
 | *Expected* | | | *3.13%* | *10.94%* | *12.50%* | *22.2%* |
 
-BB, donor alleles and AB/(AB+BB) differ from the expectation at p < 0.0002 in every taxon. Zh (2 families), Zl (5) and Zd (6) have few families, so their intervals are less reliable. `stats_by_chrom.tsv` gives the same measures per chromosome.
+BB, donor alleles and AB/(AB+BB) differ from the expectation at p < 0.0002 in every taxon. Zh (2 families), Zl (5) and Zd (6) have few families, so their intervals are less reliable. These families are teosinte plants (step 22 `--family_level teosinte`; files `stats_overall_teosinte_plant.tsv`, `stats_by_chrom_teosinte_plant.tsv`, which gives the same measures per chromosome). Step 22 now groups by F1 plant by default (`stats_overall.tsv`, `stats_by_chrom.tsv`).
 
 **What it shows.**
 - **Het is as expected.** AB (3.12%) and SEG (6.23%) don't differ from the BC2S3 expectation (p = 0.93).
@@ -471,7 +471,7 @@ The top-level README has a shorter version of this: [What we changed and why](..
 
 #### Family DONOR levels (step 20b, rounds)
 
-**Why.** In round 0 the DONOR level comes from the teosinte assemblies. Our lines' donor plants differ from those assembly plants, and in Zv and Zx that causes SEG/DONOR switching inside tracts. Every pool of an F1 family carries the same donor haplotype (one F1 gamete). So where pools of the family are called DONOR, their score r there is the family's real DONOR level.
+**Why.** In round 0 the DONOR level comes from the teosinte assemblies. Our lines' donor plants differ from those assembly plants, and in Zv and Zx that causes SEG/DONOR switching inside tracts. The idea was that every pool of a family carries the same donor haplotype. So where pools of the family are called DONOR, their score r there is the family's real DONOR level. Note (24 Dec 2026): the families used here (first two pedigree fields) are teosinte plants, not F1 plants, so one family can mix two teosinte haplotypes. That weakens this idea.
 
 **How (`20b_family_levels.py`).** For each pool and window, using the previous round's calls at its best ρ and only non-noisy pools:
 - n = the number of the **other** pools of its family (leave-one-out) called DONOR in that window, and m = their median r.
@@ -684,8 +684,8 @@ The introgression calls are the genotypes. Every plot (pool) gets, in every 100-
 - **Why LOCO:** a K that includes the tested region absorbs the QTL (proximal contamination). DTS, two-year BLUEs, 1,284 plots, taxon fixed: LOCO K gives λ_GC 3.97 and chr10 (94.5 Mb) −log10 p 9.1; one whole-genome K from the same dosage gives λ_GC 0.65 and chr10 2.9. The high λ_GC under LOCO reflects long tracts (each QTL tagged by hundreds of windows) and polygenic traits; the threshold comes from permutations. Main README, Section 3.
 
 **Model (step 26, `26_assoc_gridlmm.R`, from `scripts/Analyze_QTL_Founder2.R`):** GridLMM, ML, one chromosome at a time with its LOCO K. Every trait is scanned in several **scopes**:
-- **ALL:** all 829 plots, taxon as a fixed effect (`ASSOC_FIXED_COL=TAXON`, the default). F1 family as the fixed effect (`F1FAMILY`, 95 families) is kept as a check only: plots from the same F1 plant share most of their tracts, so a tract carried by a whole family is confounded with the family mean and absorbed, and the 94 extra parameters raise the permutation threshold. For DTS (829 plots) the peaks on chr7, chr8/9 and chr10 were similar either way, but the 5% threshold rose from 3.8 to 5.0 and the chr3 peak (4.4) fell below it. Family relatedness is already in K.
-- **Per group** (`ASSOC_GROUP_COL`, default `TAXON`): Zd (155 plots), Zl (63), Zv (224), Zx (387), each on its own, with no fixed effect. Only windows with at least 10 carrier plots in that group are tested. `ASSOC_GROUP_COL=F1FAMILY` scans F1 families instead, but only 12 of the 91 have at least 20 plots (largest 41), so power is low.
+- **ALL:** all 829 plots, taxon as a fixed effect (`ASSOC_FIXED_COL=TAXON`, the default). The family as the fixed effect (run with teosinte plants, 95 levels; called `F1FAMILY` then, now `TEOPLANT`; `F1FAMILY` is now the F1 plant) is kept as a check only: plots from the same family share most of their tracts, so a tract carried by a whole family is confounded with the family mean and absorbed, and the 94 extra parameters raise the permutation threshold. For DTS (829 plots) the peaks on chr7, chr8/9 and chr10 were similar either way, but the 5% threshold rose from 3.8 to 5.0 and the chr3 peak (4.4) fell below it. Family relatedness is already in K.
+- **Per group** (`ASSOC_GROUP_COL`, default `TAXON`): Zd (155 plots), Zl (63), Zv (224), Zx (387), each on its own, with no fixed effect. Only windows with at least 10 carrier plots in that group are tested. `ASSOC_GROUP_COL=TEOPLANT` scans teosinte-plant families instead (`F1FAMILY`: F1 plants, smaller still), but only 12 of the 91 teosinte plants have at least 20 plots (largest 41), so power is low.
 - **Additive:** y ~ taxon + (1|plot, K) + b·dosage; LRT for b (1 df). b = days per teosinte copy.
 - **Dominance:** adds c·SEG (1 if the plot is SEG); LRT for c. Plot means: B73 = 0, DONOR = 2a, SEG = ¼·0 + ½(a + d) + ¼·2a = a + d/2, so **c = d/2**. c > 0: the teosinte allele is (partly) dominant; c < 0: (partly) recessive.
 - **Taxon** is a fixed effect in ALL. (In the old script, "Family" = `sub("\\..*$", "", Line)` was already the taxon.)

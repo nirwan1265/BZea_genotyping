@@ -4,8 +4,8 @@
 Default: rainy-season rain (sum of --months, WorldClim 2.1 monthly, step 36c). With --env_layer: any column of
 data/env/BZea_accession_env.csv instead (e.g. elevation). Two panels, mexicana split into its four races (SUBTAXON):
   a  per taxon/race, ordered by the median environment value at the donors' home sites: mean trait of plots WITHOUT
-     the segment (open) and WITH it (filled), from the same taxon/race; in grey, the same difference within BC2
-     families (sibs from the same BC2 plant, carriers minus non-carriers; families with at least one of each)
+     the segment (open) and WITH it (filled), from the same taxon/race; in grey, the same difference within sib
+     families (BC2 sibs: lines from the same BC1 plant, carriers minus non-carriers; families with at least one of each)
   b  one dot per donor accession: its effect (carrier minus non-carrier plots, same accession; as step 36b) against
      its environment value; Spearman rho across accessions and within
      taxa/races (both centred on their group means)
@@ -69,9 +69,10 @@ for g, d in P.groupby("SUBTAXON"):
     grp.append({"g": g, "rain": d.drop_duplicates("acc").rain.median(), "non": d.loc[~d.car, a.trait].mean(),
                 "wi": d.loc[d.car, a.trait].mean(), "n_with": int(d.car.sum()), "n_non": int((~d.car).sum())})
 Gr = pd.DataFrame(grp).sort_values("rain").reset_index(drop=True)
-# sibs: within each BC2 family (lines from the same BC2 plant, e.g. Zv.0200_P3_P2_P1 for Zv.0200_P3_P2_P1.1.1.1),
+# sibs: within each sib family (lines from the same BC1 plant, e.g. Zv.0200_P3_P2_P1 for Zv.0200_P3_P2_P1.1.1.1;
+# P3 = teosinte plant, P2 = F1 plant, P1 = BC1 plant, then the BC2, BC2S1 and BC2S2 plants),
 # carrier minus non-carrier sibs; families with at least one of each; mean over the families of the taxon/race
-P["bc2"] = P.line.str.split(r"[._]").str[:5].str.join("_")
+P["bc2"] = P.line.str.split(r"[._]").str[:5].str.join("_")   # accession + teosinte, F1 and BC1 plant: the BC2 sibs of one BC1 plant (name kept: "bc2")
 fam = []
 for b, d in P.groupby("bc2"):
     c, n = d[d.car], d[~d.car]
@@ -135,6 +136,6 @@ fig.tight_layout()
 os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)
 fig.savefig(a.out, dpi=200)
 print(Gr.round(2).to_string(index=False))
-print(f"sibs: {len(Fm)} BC2 families, mean {Fm['diff'].mean():+.3f}, Wilcoxon p {p_sib:.2g}")
+print(f"sibs: {len(Fm)} BC1 plants (BC2 sib groups), mean {Fm['diff'].mean():+.3f}, Wilcoxon p {p_sib:.2g}")
 print(f"{len(A)} accessions: Spearman rho {r:.3f} (p {p:.2g}); within taxa and races rho {rw:.3f} (p {pw:.2g})")
 print("wrote", a.out)

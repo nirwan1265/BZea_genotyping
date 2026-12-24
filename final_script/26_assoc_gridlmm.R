@@ -20,7 +20,7 @@
 ##   Rscript 26_assoc_gridlmm.R scan    <in_dir> <trait> <out_dir> [cores]
 ##   Rscript 26_assoc_gridlmm.R perm    <in_dir> <trait> <out_dir> <n_perm> <seed> [cores]
 ##   Rscript 26_assoc_gridlmm.R summary <in_dir> <trait> <out_dir>
-## Environment (optional): GROUP_COL (TAXON | F1FAMILY | none; default TAXON), FIXED_COL (fixed effect,
+## Environment (optional): GROUP_COL (TAXON | F1FAMILY | TEOPLANT | none; default TAXON), FIXED_COL (fixed effect,
 ##   TAXON, SUBTAXON (Zx split by race) or F1FAMILY; default TAXON), PERM_STRATA (default: SUBTAXON when it is the
 ##   fixed effect, else TAXON), MIN_N (default 20),
 ##   MIN_CARRIERS (per-group scans, default 10)
@@ -37,7 +37,7 @@ dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
 GROUP_COL <- Sys.getenv("GROUP_COL", "TAXON")
 MIN_N <- as.integer(Sys.getenv("MIN_N", "20"))
 MIN_CARRIERS <- as.integer(Sys.getenv("MIN_CARRIERS", "10"))
-FIXED_COL <- Sys.getenv("FIXED_COL", "TAXON")          # fixed effect in the ALL scan: TAXON or F1FAMILY
+FIXED_COL <- Sys.getenv("FIXED_COL", "TAXON")          # fixed effect in the ALL scan: TAXON, SUBTAXON, F1FAMILY (F1 plant) or TEOPLANT (teosinte plant)
 cores <- as.integer(if (mode == "perm") (if (length(args) >= 7) args[7] else 1) else (if (length(args) >= 5) args[5] else 1))
 
 ## ---------- inputs ----------

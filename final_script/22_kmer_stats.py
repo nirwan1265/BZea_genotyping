@@ -10,7 +10,10 @@ Expected for a BC2S3 family (pool state = genotype of its BC2S2 parent):
   SEG 6.25%, DONOR 9.375%, donor alleles 12.5%  ->  plants AB 3.125%, BB 10.9375%
   SEG/(SEG+DONOR) = 0.40, AB/(AB+BB) = 0.222 (share of donor-carrying plants that are het)
 
-Test: pools of one family share their donor segments, so the unit is the family. Families are
+Test: pools of one family share their donor segments, so the unit is the family. A family is all pools
+from one F1 plant: accession + the first two P of the name (Zv.0200_P3_P2 in Zv.0200_P3_P2_P1.1.1.1; the first P is
+the teosinte plant, the second the F1 plant). --family_level teosinte groups by teosinte plant instead (Zv.0200_P3,
+the grouping used before 24 Dec 2026; outputs get the suffix _teosinte_plant). Families are
 resampled with replacement (with all their pools) NBOOT times; 95% CI = 2.5-97.5 percentiles;
 two-sided p = 2 * min(P(boot <= expected), P(boot >= expected)), floor 1/NBOOT.
 Only non-noisy donor pools (FLAG ok); Zm is not in the k-mer HMM.
@@ -63,22 +66,26 @@ def main():
     ap.add_argument("--out_dir", required=True)
     ap.add_argument("--nboot", type=int, default=5000)
     ap.add_argument("--seed", type=int, default=1)
+    ap.add_argument("--family_level", choices=["f1", "teosinte"], default="f1",
+                    help="f1: accession + teosinte plant + F1 plant (default); teosinte: accession + teosinte plant")
     a = ap.parse_args()
     os.makedirs(a.out_dir, exist_ok=True)
     rng = np.random.default_rng(a.seed)
 
+    nparts = 3 if a.family_level == "f1" else 2
+    sfx = "" if a.family_level == "f1" else "_teosinte_plant"
     fam = {}
     with open(a.meta, encoding="utf-8", errors="ignore") as f:
         next(f)
         for line in f:
             p = line.rstrip("\r\n").split("\t")
-            if len(p) > 1: fam[p[0]] = "_".join(p[1].split("_")[:2])
+            if len(p) > 1: fam[p[0]] = "_".join(p[1].split("_")[:nparts])
     pools = {}
     with open(a.pool_summary) as f:
         for r in csv.DictReader(f, delimiter="\t"):
             if r["ROLE"] == "donor" and r["FLAG"] == "ok":
                 pools[r["SAMPLE"]] = (r["GROUP"], fam.get(r["SAMPLE"], "unknown"), float(r["FRAC_SEG"]), float(r["FRAC_DONOR"]))
-    print(f"non-noisy donor pools: {len(pools)} | families: {len({(g, fm) for g, fm, _, _ in pools.values()})}")
+    print(f"family level: {a.family_level} | non-noisy donor pools: {len(pools)} | families: {len({(g, fm) for g, fm, _, _ in pools.values()})}")
 
     def fam_lists(sel):
         by = collections.defaultdict(list)
@@ -94,7 +101,7 @@ def main():
         for k, (o, lo, hi, p) in res.items():
             print(f"  {LABEL[k]:18s} {100*o:6.2f}%  95% CI {100*lo:6.2f}-{100*hi:6.2f}  expected {100*EXPECTED[k]:6.2f}%  p {p:.4f}")
             rows.append((scope, len(fl), sum(map(len, fl)), k, o, lo, hi, EXPECTED[k], p))
-    with open(f"{a.out_dir}/stats_overall.tsv", "w") as f:
+    with open(f"{a.out_dir}/stats_overall{sfx}.tsv", "w") as f:
         f.write("SCOPE\tFAMILIES\tPOOLS\tMEASURE\tOBSERVED\tCI_LOW\tCI_HIGH\tEXPECTED\tP\n")
         for r in rows: f.write("\t".join(str(x) if i < 4 else f"{x:.6f}" for i, x in enumerate(r)) + "\n")
 
@@ -115,7 +122,7 @@ def main():
         o, lo, hi, p = res["AB_OF_DONOR_PLANTS"]
         print(f"  {c:6s} {100*res['SEG'][0]:5.2f}  {100*res['DONOR'][0]:6.2f}  {100*o:9.1f}%  {100*lo:5.1f}-{100*hi:5.1f}  {p:.4f}")
         for k, (o, lo, hi, p) in res.items(): crow.append((c, k, o, lo, hi, EXPECTED[k], p))
-    with open(f"{a.out_dir}/stats_by_chrom.tsv", "w") as f:
+    with open(f"{a.out_dir}/stats_by_chrom{sfx}.tsv", "w") as f:
         f.write("CHROM\tMEASURE\tOBSERVED\tCI_LOW\tCI_HIGH\tEXPECTED\tP\n")
         for r in crow: f.write("\t".join(str(x) if i < 2 else f"{x:.6f}" for i, x in enumerate(r)) + "\n")
     print(f"\nWROTE: {a.out_dir}/stats_overall.tsv, stats_by_chrom.tsv")

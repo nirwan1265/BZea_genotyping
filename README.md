@@ -115,7 +115,8 @@ This repository goes from raw paired-end reads of **pooled, low-coverage (~0.8×
 - **Pool** or **sample:** one sequenced sample, i.e. one leaf each from 6 plants of one plot. Every result is per pool.
 - **Window:** a 100-kb piece of the B73 genome. The HMM calls one state per pool per window.
 - **Tract:** a run of neighbouring windows with the same state.
-- **F1 family:** all pools that descend from one F1 plant (same accession and same first P in the name, see below). Used to group pools in the statistics.
+- **F1 family:** all pools that descend from one F1 plant: same accession and same first two P in the name (`Zv.0200_P3_P2`, see below). Its pools all carry the same teosinte haplotype (one gamete of the teosinte plant).
+- **Teosinte-plant family:** all pools that descend from one teosinte plant (same accession and same first P, `Zv.0200_P3`). It holds several F1 plants, which got different gametes of that (heterozygous) teosinte plant. Until 24 Dec 2026 this README called these "F1 families"; the numbers given for them below are per teosinte plant.
 
 ## BZea Breeding Scheme
 
@@ -125,7 +126,7 @@ B73 was crossed with teosinte, backcrossed twice to B73 and then selfed three ti
 
 - **Selfing, ear to row:** a plant is selfed, its progeny are planted, several are selfed, **one is selected** and advanced to the next generation, and so on. So each BC2S3 plot is grown from the seed of one BC2S2 mother (one selfed ear).
 - **Sequenced sample:** one leaf each was taken from 6 different BC2S3 plants of the plot and pooled into one sample. The 6 plants were not random: the best-looking plants of the plot were chosen. These 6 plants are siblings, not copies of one plant: each got its own two gametes from the BC2S2 mother. So where the mother is heterozygous, each plant is AA, AB or BB with chance ¼, ½, ¼.
-- **Pedigree names:** in `Zv.0200_P3_P2_P1.1.1.1`, `Zv.0200` is the teosinte accession, `P3` the F1 plant, `P2` the BC1 plant, `P1` the BC2 plant, and `.1.1.1` the selfed line. Pools that share `Zv.0200_P3` descend from one F1 plant (an **F1 family**: they all carry the same teosinte haplotype); pools that share `Zv.0200_P3_P2_P1` come from the same BC2 plant.
+- **Pedigree names** (as corrected by the PI, December 2026): each `_P` names a plant and also the seed it gave. In `Zv.0200_P3_P2_P1.1.1.1`, `Zv.0200` is the teosinte accession, `P3` the teosinte plant crossed to B73 (and its F1 seed), `P2` the F1 plant used for the first backcross (and its BC1 seed), and `P1` the BC1 plant (and its BC2 seed). The digits `.1.1.1` are the BC2, BC2S1 and BC2S2 plants. Pools that share `Zv.0200_P3` descend from one teosinte plant (a **teosinte-plant family**); pools that share `Zv.0200_P3_P2` descend from one F1 plant (an **F1 family**: they all carry the same teosinte haplotype); pools that share `Zv.0200_P3_P2_P1` descend from one BC1 plant (they are BC2 sibs). In our sample no two pools share a BC2 plant. Before 24 Dec 2026 this README read each name one level too low (`P3` as the F1 plant, `P1` as the BC2 plant); the sections below use the corrected names.
 
 ## Expected genotype proportions (per locus)
 
@@ -412,7 +413,7 @@ Finding introgressions by counting reference k-mers in genome windows, without m
 5. **Score with the informative k-mers where the teosinte keeps most of B73's (`fx1_3_choose.py`).** Example: *parviglumis* at chr7 54–65 Mb keeps ~90% of B73's k-mers. The shared k-mers are found in every pool whatever its state, so with all k-mers DONOR and SEG score almost the same; with only the taxon's informative k-mers (point 2) they separate. A window is scored with its informative k-mers if B73 has at least 200 of them there and the SEG–DONOR contrast rises at least 1.2-fold (panel 5 of the figure; [2.6.6](#266-informative-k-mers-and-donor-levels-learned-from-our-pools)).
 6. **HMM along each chromosome (steps 20–21).** The windows' r values are read along each chromosome by a three-state hidden Markov model (B73 / SEG / DONOR). It uses the NAM genetic map, so a state change costs more where recombination is rare. Adjacent windows in the same state become tracts. **The model is explained step by step in [The HMM in detail](#26-the-hmm-in-detail) below.**
 7. **Allow for our donor plants differing from each other (step 20).** Where the two assemblies of a taxon disagree on d, the model is told that the DONOR level there is uncertain, so it doesn't flip between SEG and DONOR on small differences (see τ_w under [Emissions](#261-emissions-how-well-does-r-fit-each-state)).
-8. **Tests (step 22).** Observed vs expected BC2S3 proportions, with a bootstrap over F1 families. Pools of one F1 family share segments, so the F1 family is the unit.
+8. **Tests (step 22).** Observed vs expected BC2S3 proportions, with a bootstrap over families. Pools of one family share segments, so the family is the unit. Step 22 now groups by F1 plant (`--family_level f1`, the default); the numbers in 2.8 were made by teosinte plant (`--family_level teosinte`, files `*_teosinte_plant.tsv`).
 
 ### 2.5 How r is calculated: a worked example
 
@@ -687,15 +688,15 @@ The figure has three groups, because these numbers are different kinds of measur
 
 ![Donor share per pool](data/introgression_fix1/figures/fig5_pool_share.png)
 
-Figures from step 24 (`24_kmer_figures.py`); the per-family values are in `data/introgression_fix1/figures/family_values.tsv`.
+Figures from step 24 (`24_kmer_figures.py`); the per-family values (by teosinte plant) are in `data/introgression_fix1/figures/family_values_teosinte_plant.tsv`. The tests and figures here group pools by teosinte plant (step 22 `--family_level teosinte`, `data/introgression_fix1/stats_overall_teosinte_plant.tsv`).
 
 **What this shows:**
-- **SEG is as expected:** the HMM calls 6.24% of the genome SEG, against 6.25% expected for BC2S3; the F1-family bootstrap finds no difference (p = 0.94). The AB estimate (3.12%) is half of SEG by construction, so it is the same result, not a second one.
+- **SEG is as expected:** the HMM calls 6.24% of the genome SEG, against 6.25% expected for BC2S3; the bootstrap over teosinte plants finds no difference (p = 0.94). The AB estimate (3.12%) is half of SEG by construction, so it is the same result, not a second one.
 - **DONOR is about half of the expectation** (4.93% vs 9.38% of the genome; estimated BB 6.5% vs 10.9%; p < 0.0002 in every taxon). That deficit is the whole shortfall in donor alleles (8.0% vs 12.5%). With DONOR levels from the assemblies alone and all B73 k-mers counted, the shares are the same (2.6.6), so this does not depend on how the DONOR level is set.
 - **So a larger share of the remaining donor is estimated to be het:** 32% of donor-carrying plants are AB, against 22% expected. This is not extra het: SEG, and so AB, is as expected. The share goes up only because DONOR went down, so AB is a bigger part of a smaller total. This holds on every chromosome (29–35%).
 - **Why is DONOR low?** See [Why is there less donor DNA than expected?](#281-why-is-there-less-donor-dna-than-expected) below.
-- **F1 families:** only 2 of 98 F1 families reach the expected 12.5% donor alleles (Zx.0390_P2, Zx.0130_P1); 86% sit between 5% and 11%. AB/(AB+BB) is above 22% in 87 of the 98 F1 families, and in all F1 families of Zd, Zh and Zl.
-- **Small taxa:** Zd (6 F1 families), Zl (5) and Zh (2) have few F1 families, so their intervals are less reliable. Zd's SEG (5.1%) is somewhat below the expectation (p = 0.0004), and Zh's (5.9%, p = 0.0002) and Zl's (6.8%, p = 0.03) differ from it too, Zh's because its two families give a very narrow interval.
+- **Teosinte plants:** only 2 of the 98 teosinte plants reach the expected 12.5% donor alleles (Zx.0390_P2, Zx.0130_P1); 86% sit between 5% and 11%. AB/(AB+BB) is above 22% in 87 of the 98 teosinte plants, and in all teosinte plants of Zd, Zh and Zl.
+- **Small taxa:** Zd (6 teosinte plants), Zl (5) and Zh (2) come from few teosinte plants, so their intervals are less reliable. Zd's SEG (5.1%) is somewhat below the expectation (p = 0.0004), and Zh's (5.9%, p = 0.0002) and Zl's (6.8%, p = 0.03) differ from it too, Zh's because its two teosinte plants give a very narrow interval.
 
 **Where in the genome the introgressions are.** Each pool's calls were put on a 100-kb grid (B73 = 0, SEG = 0.5, DONOR = 1: the share of donor alleles among the pool's plants), then averaged over all 1,266 donor pools and over 1-Mb bins. Each row is a chromosome; the colour is the share of donor alleles in that bin (8.0% on average, 12.5% expected for BC2S3):
 
@@ -710,7 +711,7 @@ The same per taxon, in 5-Mb bins along the whole genome:
 ![Donor allele share along the genome, per taxon](figures/fix1/results/introgression_landscape_by_taxon.png)
 
 - The taxa differ in where they carry teosinte. For example, *luxurians* has much more than average on chr9 (10–40 Mb: 16.2%), *huehuetenangensis* on chr3 (14.5% over the chromosome, against 8.7% in all pools), while *diploperennis* has almost none in chr5 185–193 Mb (0.3%) and chr4 100–120 Mb (0.5%), two regions where *parviglumis* still has about 7.7%.
-- The small taxa come from few F1 families (*huehuetenangensis* 2, *luxurians* 5, *diploperennis* 6), so a block of colour in their rows can be one family's tract carried by many pools, not a property of the taxon.
+- The small taxa come from few teosinte plants (*huehuetenangensis* 2, *luxurians* 5, *diploperennis* 6), so a block of colour in their rows can be one family's tract carried by many pools, not a property of the taxon.
 - A region with little teosinte in every taxon could mean selection or distortion against teosinte alleles there, or a region where DONOR is hard to call; we have not tested this.
 
 **Number and length of tracts per taxon.** A tract is a run of 100-kb windows in the same state. Introgressed tracts join adjacent SEG and DONOR tracts into one piece of donor DNA (as in [Tract lengths](#265-how-long-are-the-tracts)).
@@ -729,7 +730,7 @@ The same per taxon, in 5-Mb bins along the whole genome:
 
 Figures and tables from `final_script/24b_introgression_landscape.py` (`introgression_landscape_bins.tsv`, `tract_stats_by_taxon.tsv` in `figures/fix1/results/`). Single samples can be browsed in the [interactive viewer](#212-interactive-figures-step-23).
 
-The full statistics, F1 family results and the method history are in [`final_script/README.md`](final_script/README.md).
+The full statistics, per-family results and the method history are in [`final_script/README.md`](final_script/README.md).
 
 #### 2.8.1 Why is there less donor DNA than expected?
 
@@ -1166,7 +1167,7 @@ Output in `${D32}` (copied to `data/introgression_fix1/sourmash/`): `kmer_taxon_
   - Zv: 66 of 72 are on PN11, PN13 and PN15; *parviglumis* loses 72 of its 380 pools.
 
 **Other samples to check.** Besides depth, a few samples look wrong for other reasons. They are kept in the results but flagged; together they change the main numbers by less than 0.1 percentage point.
-- **Donor pools with almost no donor.** 5 pools are as clean as the B73 controls (donor share ≤ 0.11%): PN4_SID334 and PN4_SID335 (both from BC2 plant `Zx.0020_P3_P1_P2`), PN14_SID1313 and PN14_SID1314 (both from `Zd.0010_P2_P5_P4`), and PN7_SID649. Losing every donor segment by chance is very unlikely, and the two pairs each come from one BC2 plant. So these BC2 plants may have been B73 (an outcross or a seed mix-up), or the samples may be mislabelled B73 or check plants. Worth checking against the field and seed records.
+- **Donor pools with almost no donor.** 5 pools are as clean as the B73 controls (donor share ≤ 0.11%): PN4_SID334 and PN4_SID335 (both from BC1 plant `Zx.0020_P3_P1_P2`), PN14_SID1313 and PN14_SID1314 (both from `Zd.0010_P2_P5_P4`), and PN7_SID649. Losing every donor segment by chance is very unlikely, and the two pairs each come from one BC1 plant. So these BC1 plants may have been B73 (an outcross or a seed mix-up), or the samples may be mislabelled B73 or check plants. Worth checking against the field and seed records.
 - **Sample sheet.** PN13_SID1225 is listed twice, as `Zd.0020_P3_P1_P2.5.1.1` and as PurpleCheck; it is left out. The sheet also has 21 PurpleCheck and 13 B73 samples. The checks are not donor lines and are left out. 10 of the B73 samples are the controls; the other 3 (PN1_SID85, PN3_SID236, PN5_SID468) are not in the k-mer run and should be checked.
 
 The full statistics and the per-plate table are in [`final_script/README.md`](final_script/README.md).
@@ -1174,10 +1175,10 @@ The full statistics and the per-plate table are in [`final_script/README.md`](fi
 ### 2.12 Interactive figures (step 23)
 
 [`data/introgression_fix1/introgression_viewer.html`](data/introgression_fix1/introgression_viewer.html) is one self-contained page with every pool's chromosome plot ([download it](https://raw.githubusercontent.com/nirwan1265/BZea_genotyping/main/data/introgression_fix1/introgression_viewer.html) and open it in a browser).
-- **Drop-down menus:** taxon → F1 family → "All pools" or one pool. There is also a search box for a pool ID.
-- **Family view:** each chromosome shows one track per pool of the F1 family, so the segments the pools share line up.
+- **Drop-down menus:** taxon → teosinte-plant family → "All pools" or one pool. There is also a search box for a pool ID.
+- **Family view:** each chromosome shows one track per pool of the teosinte-plant family, so the segments the pools share line up.
 - **Pool view:** the 10 chromosomes of one pool.
-- **Hover** a segment for its position, length and state. A table under the figure lists the F1 family's pools (σ, flag, donor share, SEG, DONOR, tracts).
+- **Hover** a segment for its position, length and state. A table under the figure lists the family's pools (σ, flag, donor share, SEG, DONOR, tracts).
 - **Download SVG / PNG** saves the figure on screen, legend included, for papers and slides.
 - B73 is blue, SEG yellow and DONOR red, the same colors as in `blocks_<GROUP>.pdf`.
 
@@ -1201,34 +1202,34 @@ A first check of whether the short tracts are real uses **relatives**. A real in
 
 The relatives are read from the pedigree name. For example, in `Zv.0200_P3_P2_P1.1.1.1`:
 - `Zv.0200` is the accession (the teosinte donor);
-- `P3` is the F1 plant, `P2` the BC1 plant and `P1` the BC2 plant;
-- `.1.1.1` are the three rounds of selfing that led to this plot.
+- `P3` is the teosinte plant, `P2` the F1 plant and `P1` the BC1 plant;
+- `.1.1.1` are the BC2 plant and the two selfed plants (BC2S1, BC2S2) that led to this plot.
 
-So `Zv.0200_P3_P2_P1.1.1.1`, `Zv.0200_P3_P2_P1.2.1.1` and `Zv.0200_P3_P2_P1.3.1.1` all descend from the same BC2 plant, `Zv.0200_P3_P2_P1`, through different selfed lines.
+So `Zv.0200_P3_P2_P1.1.1.1`, `Zv.0200_P3_P2_P1.2.1.1` and `Zv.0200_P3_P2_P1.3.1.1` all descend from the same BC1 plant, `Zv.0200_P3_P2_P1`, through different BC2 plants: they are BC2 sibs.
 
 The check works like this (`final_script/24c_relatives_check.py`; 1,266 pools, 19,144 tracts; SEG and DONOR counted together as "introgression"):
 1. Take one tract in one pool.
-2. Take a group of other pools with a given relationship to it, e.g. all pools from the same BC2 plant.
+2. Take a group of other pools with a given relationship to it, e.g. all pools from the same BC1 plant.
 3. Count how many of those pools also have an introgression somewhere inside the tract.
 4. Repeat for every tract in every pool, separately for short (< 10 Mb) and long (≥ 10 Mb) tracts.
 
-The table gives the result as a percentage: for example, 31.8% means that for a short tract in one pool, on average 31.8% of the other pools from the same BC2 plant have an introgression in the same place.
+The table gives the result as a percentage: for example, 31.8% means that for a short tract in one pool, on average 31.8% of the other pools from the same BC1 plant have an introgression in the same place.
 
 | The other pools | Short tracts (< 10 Mb) | Long tracts (≥ 10 Mb) |
 |---|---|---|
 | Same taxon, other accession (unrelated: the baseline) | 15.7% | 20.7% |
-| Same accession, other F1 plant | 17.0% | 21.0% |
-| Same F1 plant, other BC1 plant | 16.3% | 20.8% |
-| Same BC1 plant, other BC2 plant | 17.4% | 23.8% |
-| **Same BC2 plant** | **31.8%** | **40.6%** |
+| Same accession, other teosinte plant | 17.0% | 21.0% |
+| Same teosinte plant, other F1 plant | 16.3% | 20.8% |
+| Same F1 plant, other BC1 plant | 17.4% | 23.8% |
+| **Same BC1 plant (BC2 sibs)** | **31.8%** | **40.6%** |
 
 (Table: `data/introgression_fix1/checks/relatives_check.tsv`. With assembly DONOR levels and all B73 k-mers every row is within 0.7 points: `data/introgression_spread/checks/relatives_check.tsv`.)
 
 - **The baseline is not zero.** Introgressions are common and some genome regions carry them in many pools, so even unrelated pools share some by chance. That's why every row is compared with the baseline, not with zero.
-- **Pools from the same BC2 plant share tracts about twice as often as unrelated pools** (31.8% vs 15.7% for short tracts, 40.6% vs 20.7% for long tracts).
+- **Pools from the same BC1 plant (BC2 sibs) share tracts about twice as often as unrelated pools** (31.8% vs 15.7% for short tracts, 40.6% vs 20.7% for long tracts).
 - **Short tracts rise by the same factor as long tracts.** If the short tracts were mostly noise, they would not be inherited, and their sharing would stay at the baseline even among close relatives. Since they rise like the long tracts, the short tracts are inherited like the long ones. This is pedigree-consistency evidence, not proof that each call is right: it doesn't tell how many calls are false, or how genome position and donor–assembly similarity affect sharing.
-- **Pools from the same accession but a different BC2 plant share hardly more than the baseline** (17.0% vs 15.7%, 21.0% vs 20.7%). If the short tracts were an artifact of the accession's donor plant being different from the teosinte assemblies, they would appear at the same places in every pool of that accession. They don't, so that artifact is not what makes them.
-- **Open question:** pools from the same BC1 plant but different BC2 plants should also share more than the baseline, about half the increase seen for the same BC2 plant, because each BC2 plant inherits about half of its BC1 parent's donor segments. They share only a little more (23.8% vs 20.7% for long tracts: about 15% of the increase seen for the same BC2 plant, not half). Why is not known yet.
+- **Pools from the same accession but a different teosinte plant share hardly more than the baseline** (17.0% vs 15.7%, 21.0% vs 20.7%). If the short tracts were an artifact of the accession's donor plant being different from the teosinte assemblies, they would appear at the same places in every pool of that accession. They don't, so that artifact is not what makes them.
+- **Open question:** pools from the same F1 plant but different BC1 plants should also share more than the baseline, about half the increase seen for the same BC1 plant, because each BC1 plant inherits about half of its F1 parent's donor segments. They share only a little more (23.8% vs 20.7% for long tracts: about 15% of the increase seen for the same BC1 plant, not half). Why is not known yet. (Pools from the same teosinte plant but different F1 plants are at the baseline, 16.3% and 20.8%. That is expected to be small: two F1 plants of one teosinte plant got different gametes of it.)
 
 **Future work:**
 1. **Read check, with data we already have.** The SNP route (steps 01–12) counted each pool's B73 and teosinte reads at SNP sites. Those reads come from mapping, which loses many donor reads, but they still show which alleles are present:
@@ -1338,7 +1339,7 @@ GridLMM (Runcie & Crawford 2019), maximum likelihood, one chromosome at a time w
 - Dominance: the same model plus c · SEG_w; likelihood-ratio test for c.
 - GridLMM fits the variance proportion on a grid instead of re-optimising it for every window, which makes ~21,000 tests with a 1,258 × 1,258 K fast (~3 min per trait on 4 cores). The code started from `scripts/Analyze_QTL_Founder2.R`.
 
-We used **taxon** (5 levels: Zd, Zh, Zl, Zv, Zx) as the fixed effect, not the **F1 family**. An F1 family is all the plots that descend from one F1 plant (one teosinte plant × B73); the plots come from about 95 F1 families of 82 accessions. Plots of the same F1 family share many of their tracts (relatives check, Section 2, Limitations). With F1 family (95 levels) as a fixed effect, a tract carried by a whole family is confounded with the family mean and absorbed, and 94 extra parameters raise the threshold. Family relatedness is already in K. For DTS (829 plots, one year): the peaks on chr7, chr8/9 and chr10 were similar either way, but the 5% threshold rose from 3.8 to 5.0 and the chr3 peak (4.4) was lost. F1 family as a fixed effect is kept as a check (`FIXED_COL=F1FAMILY`).
+We used **taxon** (5 levels: Zd, Zh, Zl, Zv, Zx) as the fixed effect, not the **family**. The plots come from about 95 teosinte plants of 82 accessions (and about 390 F1 plants). Plots of the same family share many of their tracts (relatives check, Section 2, Limitations). With teosinte plant (95 levels; called "F1 family" before 24 Dec 2026) as a fixed effect, a tract carried by a whole family is confounded with the family mean and absorbed, and 94 extra parameters raise the threshold. Family relatedness is already in K. For DTS (829 plots, one year): the peaks on chr7, chr8/9 and chr10 were similar either way, but the 5% threshold rose from 3.8 to 5.0 and the chr3 peak (4.4) was lost. The family as a fixed effect is kept as a check (`FIXED_COL=TEOPLANT` for the teosinte plant, as run; `FIXED_COL=F1FAMILY` for the F1 plant).
 
 #### 3.3.4 Significance: permutations
 
@@ -1408,13 +1409,13 @@ So **72 of the 81 QTL are also found by the stepwise model** (agreement between 
 
 **Why the joint model stays the main result:** with tracts tens of Mb long, the stepwise search places QTL less reliably. Its refinement step moves QTL tens of Mb along the same tract (the 4 above), and it can split one region into two neighbouring windows with large opposite effects that cancel out (PH and EH at chr10 99.5 and 101.5 Mb: +16.6 and −10.9 cm for PH; BW at chr8 60.0 and 61.6 Mb). The joint model keeps every QTL at its scan peak and reports, rather than silently drops, the ones that do not hold.
 
-**Check: is each QTL carried by many families, and does it show in both years?** (`final_script/39_qtl_families_years.R`; one row per QTL in `data/introgression_fix1/checks/qtl_families_years.tsv`). A large effect carried by one or two F1 families would rest on those families alone, whatever its p-value. For each of the 81 QTL that hold:
-- **Carriers:** accessions and F1 families with plots that carry teosinte at the QTL window, and the share of carrier plots in the largest family.
+**Check: is each QTL carried by many families, and does it show in both years?** (`final_script/39_qtl_families_years.R`; one row per QTL in `data/introgression_fix1/checks/qtl_families_years_teosinte_plant.tsv`). The families below are **teosinte plants** (called F1 families before 24 Dec 2026); a teosinte plant can hold several F1 plants with different teosinte haplotypes. Step 39 now groups by F1 plant by default (last argument `f1`); that rerun is still to be done. A large effect carried by one or two families would rest on those families alone, whatever its p-value. For each of the 81 QTL that hold:
+- **Carriers:** accessions and teosinte plants with plots that carry teosinte at the QTL window, and the share of carrier plots in the largest family.
 - **Without the largest family:** the single-QTL effect (y ~ taxon + copies + kinship, as in the scan) with all plots of the largest carrier family left out, as a multiple of the effect with all plots.
-- **Families that agree:** in each F1 family with both carrier and non-carrier plots, carriers minus non-carriers; the share of families that differ in the direction of the QTL effect (50% if the QTL did nothing; single families are small and noisy, so 100% is not expected).
+- **Families that agree:** in each teosinte plant with both carrier and non-carrier plots, carriers minus non-carriers; the share of families that differ in the direction of the QTL effect (50% if the QTL did nothing; single families are small and noisy, so 100% is not expected).
 - **Years:** the same model on each year's BLUEs alone: QTL with the same sign and p < 0.05 in that year. The years are the same lines in two fields, and the QTL were chosen on both years together, so this checks consistency, not independent replication.
 
-| Trait | QTL that hold | Carrier accessions | Carrier F1 families | Largest family's share of carriers (max) | Effect without the largest family (× all plots) | Families in the QTL's direction, median (range) | Same sign, p < 0.05: 2023 | 2025 |
+| Trait | QTL that hold | Carrier accessions | Carrier teosinte plants | Largest family's share of carriers (max) | Effect without the largest family (× all plots) | Families in the QTL's direction, median (range) | Same sign, p < 0.05: 2023 | 2025 |
 |---|---|---|---|---|---|---|---|---|
 | DTS | 2 | 49–57 | 55–61 | 8% | 0.93–1.05 | 66% (62–71%) | 2 of 2 | 2 of 2 |
 | DTA | 3 | 48–57 | 53–62 | 8% | 0.97–1.09 | 68% (57–72%) | 3 of 3 | 3 of 3 |
@@ -1430,7 +1431,7 @@ So **72 of the 81 QTL are also found by the stepwise model** (agreement between 
 | BW | 7 | 39–64 | 41–70 | 10% | 0.85–1.07 | 69% (61–78%) | 7 of 7 | – |
 | **All** | **81** | **38–70** | **41–78** | **10%** | **0.85–1.19** | **68% (51–85%)** | **79 of 81** | **53 of 54** |
 
-- **No QTL rests on one or two families.** Every QTL is carried by 38–70 accessions and 41–78 F1 families, the largest family holds at most 10% of the carriers, and leaving it out changes the effect by at most 15% (0.85–1.19 ×).
+- **No QTL rests on one or two families.** Every QTL is carried by 38–70 accessions and 41–78 teosinte plants, the largest family holds at most 10% of the carriers, and leaving it out changes the effect by at most 15% (0.85–1.19 ×).
 - **Most families point the same way:** a median of 68% of families per QTL (lowest: Prolif Q4, 51%).
 - **The QTL show in both years:** 79 of 81 in 2023 and 53 of 54 in 2025 (SPAD, SL, BL and BW were measured only in 2023). Effects are about the same in 2023 and somewhat smaller in 2025 (median 0.83 × the two-year effect). The exceptions are weak in one year but have the same sign: NBR Q6 (2023: +0.06, p = 0.11; 2025: +0.12, p = 0.001), EN Q11 (2023: p = 0.11) and EN Q10 (2025: +0.04, p = 0.13; EN's heritability is lowest in 2025, 0.42).
 
@@ -1571,7 +1572,7 @@ Two QTL pass the 1,000-permutation threshold (−log10 p > 5.50), and both hold 
 
 ![DTS at ZmCCT10 against the elevation of the donor's site](figures/fix1/DTS_CCT10_elevation.png)
 
-- **ZmCCT10 (Q2):** the segment delays silking at every elevation and in every taxon and race (+0.6 to +1.9 d; *luxurians*, the lowest, +5.6 d but from only 2 plots). Within BC2 families the sibs with the segment silk later too: +1.29 d over 74 families (Wilcoxon p = 3 × 10⁻⁵), so the effect is not a background difference. Per accession, the effect is a little larger from lower sites (Spearman ρ = −0.28, p = 0.05), but over all plots it does not change with elevation (−0.08 d per copy per SD of elevation, p = 0.63; within taxa −0.22, p = 0.39; step 36, `data/introgression_fix1/env/DTS_env.tsv`). So the teosinte *ZmCCT10* allele delays flowering about equally whatever the altitude it came from.
+- **ZmCCT10 (Q2):** the segment delays silking at every elevation and in every taxon and race (+0.6 to +1.9 d; *luxurians*, the lowest, +5.6 d but from only 2 plots). Within sib families (BC2 sibs from one BC1 plant) the sibs with the segment silk later too: +1.29 d over 74 families (Wilcoxon p = 3 × 10⁻⁵), so the effect is not a background difference. Per accession, the effect is a little larger from lower sites (Spearman ρ = −0.28, p = 0.05), but over all plots it does not change with elevation (−0.08 d per copy per SD of elevation, p = 0.63; within taxa −0.22, p = 0.39; step 36, `data/introgression_fix1/env/DTS_env.tsv`). So the teosinte *ZmCCT10* allele delays flowering about equally whatever the altitude it came from.
 - **HDR1-like (Q1, chr5):** no relation with elevation (per accession ρ = 0.06, p = 0.68; over all plots p = 0.45). The large *luxurians* effect here includes the two very late plots of the note above ([figure](figures/fix1/DTS_HDR1_elevation.png)).
 - **MADS74 (DTA Q4, chr9 10.9 Mb):** the segment makes plants shed pollen earlier (sibs −0.51 d over 112 families, p = 0.012), slightly less so from higher sites (per accession ρ = 0.26, p = 0.05; within taxa and races p = 0.14; over all plots p = 0.34) ([figure](figures/fix1/DTA_MADS74_elevation.png)).
 
@@ -1742,7 +1743,7 @@ Number of stem nodes that carry brace roots. 8 regions, 3 hold (Bonferroni over 
 
   ![NBR Q6 / ZCN8: brace-root nodes and flowering with and without the segment](figures/fix1/NBR_Q6_ZCN8.png)
 
-  Top row, dose response: (a) brace-root nodes and (b) days to anthesis and silking by teosinte copies at the window (0 = B73, 1 = segregating pool, 2 = donor); taxon-adjusted mean ± SE over plots, effect per copy and p from the mixed model. Bottom row, same layout as the Q8 figure below: (c) brace-root nodes and (d) days to anthesis, mean of plots without (○) and with (●) the segment in each taxon and *mexicana* race; grey line under each row: the same difference between sibs of the same BC2 plant (carriers minus non-carriers). (e) One dot per donor accession: the segment's effect on DTA (x) against its effect on NBR (y), carrier minus non-carrier plots of the same accession.
+  Top row, dose response: (a) brace-root nodes and (b) days to anthesis and silking by teosinte copies at the window (0 = B73, 1 = segregating pool, 2 = donor); taxon-adjusted mean ± SE over plots, effect per copy and p from the mixed model. Bottom row, same layout as the Q8 figure below: (c) brace-root nodes and (d) days to anthesis, mean of plots without (○) and with (●) the segment in each taxon and *mexicana* race; grey line under each row: the same difference between sibs from the same BC1 plant (BC2 sibs; carriers minus non-carriers). (e) One dot per donor accession: the segment's effect on DTA (x) against its effect on NBR (y), carrier minus non-carrier plots of the same accession.
 
   | Trait | Effect per teosinte copy | p | −log10 p (genome-wide threshold) |
   |---|---|---|---|
@@ -1758,7 +1759,7 @@ Number of stem nodes that carry brace roots. 8 regions, 3 hold (Bonferroni over 
     - In the raw plot means (panels c, d) the one exception is *parviglumis* DTA (−0.18 days); its sibs, which share the same donor plant, show +0.53. The largest NBR effect is in *huehuetenangensis* (+0.54; sibs +0.71), from only 2 accessions.
     - So we see no sign of an early *ZCN8* allele among our donors.
   - **By year:** +0.06 nodes per copy in 2023 (p = 0.11) and +0.12 in 2025 (p = 0.001): the same direction, significant in 2025 only (step 39, [3.4.1](#341-why-the-joint-model-starts-from-the-peaks-and-not-from-all-windows-at-once)).
-  - **Within families:** sibs from the same BC2 plant with the segment have +0.21 more brace-root nodes than those without (83 families, Wilcoxon p = 0.006) and flower +0.35 days later (86 families, p = 0.19). So the NBR effect is not a background difference between plots; the flowering effect is too small to show up family by family.
+  - **Within families:** sibs from the same BC1 plant (BC2 sibs) with the segment have +0.21 more brace-root nodes than those without (83 families, Wilcoxon p = 0.006) and flower +0.35 days later (86 families, p = 0.19). So the NBR effect is not a background difference between plots; the flowering effect is too small to show up family by family.
   - **It is the mirror image of Lin et al. on the three traits both studies measured:**
 
     | | Flowering | Plant height | Nodal / brace roots |
@@ -1803,7 +1804,7 @@ Number of stem nodes that carry brace roots. 8 regions, 3 hold (Bonferroni over 
 
   ![NBR Q8 against rainy-season rain at the donor's home site](figures/fix1/NBR_Q8_rain.png)
 
-  - **(a) By taxon and race** (*mexicana* split into its four races): the segment adds almost nothing in the driest races (Durango −0.08, Chalco +0.08, Mesa Central +0.02 nodes) and the most in the wetter taxa (*parviglumis* +0.37, *diploperennis* +0.63). The plots without the segment hardly differ between groups (0.95–1.10 nodes), so a taxon's average NBR does not change much; the difference is in what its allele at chr10 98 Mb does. **The same holds within families (grey lines and labels under each row, drawn from the same open dot):** comparing sibs from the same BC2 plant with and without the segment (same donor plant, same allele, much of the same background; 72 families with at least one of each), the segment adds +0.23 nodes on average (Wilcoxon p = 0.001), about +0.5 in *parviglumis* (+0.56, 12 families) and *diploperennis* (+0.47, 18 families) and nothing or less in the dry races (Durango −0.27, 14 families; Mesa Central +0.05, 9). So the effect is not a background difference between plots. Chalco (3 families) and *luxurians* and *huehuetenangensis* (2–3 each) have too few families to read.
+  - **(a) By taxon and race** (*mexicana* split into its four races): the segment adds almost nothing in the driest races (Durango −0.08, Chalco +0.08, Mesa Central +0.02 nodes) and the most in the wetter taxa (*parviglumis* +0.37, *diploperennis* +0.63). The plots without the segment hardly differ between groups (0.95–1.10 nodes), so a taxon's average NBR does not change much; the difference is in what its allele at chr10 98 Mb does. **The same holds within families (grey lines and labels under each row, drawn from the same open dot):** comparing sibs from the same BC1 plant (BC2 sibs) with and without the segment (same teosinte gamete, same allele, much of the same background; 72 families with at least one of each), the segment adds +0.23 nodes on average (Wilcoxon p = 0.001), about +0.5 in *parviglumis* (+0.56, 12 families) and *diploperennis* (+0.47, 18 families) and nothing or less in the dry races (Durango −0.27, 14 families; Mesa Central +0.05, 9). So the effect is not a background difference between plots. Chalco (3 families) and *luxurians* and *huehuetenangensis* (2–3 each) have too few families to read.
   - **(b) By accession:** the effect rises with July–October rain at the donor's site (Spearman ρ = 0.54, p = 0.0001, 47 accessions).
   - **It is rainy-season rain, not dry-season rain.** Month by month, the per-accession ρ is 0.49–0.55 for July, August and September (each p < 0.05/12) and near 0 for December–May (figure below).
 
@@ -2264,7 +2265,7 @@ The statistics themselves (mixed models, LOCO, permutations, R/qtl2) are standar
 - **Donor reference.** DONOR levels start from MaizeGDB assemblies and are then learned from our pools, but not from our donor plants themselves (sections 2.6.6 and 2.13).
 - **The QTL list depends on which window leads a long region.** Several traits are significant over tens of Mb (e.g. EN and Prolif on chr2 and chr4), and the joint model starts from one window per region (plus conditional QTL). Where two peaks in one region are nearly equal, a small change in the calls moves the lead (e.g. EN chr4 167.0 → 119.3 Mb, Prolif chr2 191.3 → 205.2 Mb between the two models, with the GWAS scans themselves correlated at r ≥ 0.97). A QTL that moved this way is a property of the region, not a new locus.
 - **Replication:** DTS was checked in each year separately (section 3.6.1: both main QTL replicate). The same per-year runs exist for every trait (`*_y2023`, `*_y2025`) but are not yet described here; none within taxon.
-- **Small taxa:** *luxurians* (Zl) and *huehuetenangensis* (Zh) have 5–25 carrier plots at most QTL, so their per-taxon effects have wide CIs. The large *luxurians*-specific effects (DTS/DTA chr5 221.8 Mb) should be checked against how many accessions and F1 families the carriers come from.
+- **Small taxa:** *luxurians* (Zl) and *huehuetenangensis* (Zh) have 5–25 carrier plots at most QTL, so their per-taxon effects have wide CIs. The large *luxurians*-specific effects (DTS/DTA chr5 221.8 Mb) should be checked against how many accessions and F1 plants the carriers come from.
 - **How peaks are split into regions.** A region is a run of windows above the threshold, joined when less than 5 Mb apart, so one region can hold more than one QTL. The conditional scans of the joint model (section 3.4) test this. They added 6 QTL in the taxon run (BL chr2 9.2; EN chr4 183.6; PH chr10 6.5; Prolif chr2 34.4, chr4 114.3; StPi chr2 163.0 Mb) and 4 in the race run, and found that other peaks inside regions (e.g. BW chr6 133 Mb, ASI chr3 96 Mb) are not independent QTL.
 - **GO terms:** some of the 15,577 genes in the regions have no GO annotation in the lookup; they are listed in the gene tables without GO terms.
 

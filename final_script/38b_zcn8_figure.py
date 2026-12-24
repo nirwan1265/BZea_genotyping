@@ -6,8 +6,8 @@
      plots; effect per copy and p from step 38 (mixed model y ~ TAXON + dos + LOCO kinship)
   b  DTA and DTS, the same
   c  NBR per taxon/race (mexicana split into its four races): mean of plots WITHOUT the segment (open) and WITH it
-     (filled), same taxon/race; in grey, the same difference within BC2 families (carrier minus non-carrier sibs from
-     the same BC2 plant; families with at least one of each)
+     (filled), same taxon/race; in grey, the same difference within sib families (carrier minus non-carrier BC2 sibs from
+     the same BC1 plant; families with at least one of each)
   d  the same for flowering time (--trait2, default DTA), rows in the same order
   e  one dot per donor accession: its effect on flowering (x) against its effect on NBR (y), carrier minus non-carrier
      plots of the same accession (size = carrier plots); Spearman rho across accessions and within taxa/races
@@ -50,7 +50,7 @@ P["dos"] = P.line.map(G[a.window])
 P = P.dropna(subset=["dos"])
 P["acc"] = P.line.str.split("_").str[0]
 P["car"] = P.dos > 0
-P["bc2"] = P.line.str.split(r"[._]").str[:5].str.join("_")
+P["bc2"] = P.line.str.split(r"[._]").str[:5].str.join("_")   # accession + teosinte, F1 and BC1 plant: the BC2 sibs of one BC1 plant (name kept: "bc2")
 
 
 def groups(t):
@@ -180,6 +180,6 @@ os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)
 fig.savefig(a.out, dpi=200)
 print(G1.round(2).to_string(index=False)); print(G2.round(2).to_string(index=False))
 for t, F in ((a.trait, F1), (a.trait2, F2)):
-    print(f"{t} sibs: {len(F)} BC2 families, mean {F['diff'].mean():+.3f}, Wilcoxon p {wilcoxon(F['diff']).pvalue:.2g}")
+    print(f"{t} sibs: {len(F)} BC1 plants (BC2 sib groups), mean {F['diff'].mean():+.3f}, Wilcoxon p {wilcoxon(F['diff']).pvalue:.2g}")
 print(f"{len(A)} accessions: Spearman rho {r:.3f} (p {p:.2g}); within taxa and races rho {rw:.3f} (p {pw:.2g})")
 print("wrote", a.out)

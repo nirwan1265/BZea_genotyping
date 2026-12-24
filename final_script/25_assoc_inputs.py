@@ -18,7 +18,9 @@ Outputs in <out_dir>:
   geno_dosage.csv      Line, then one column per window "chrN:midpoint" (0/1/2)
   geno_seg.csv         same layout, SEG indicator (0/1)
   window_map.tsv       Marker chr start end pos n_carriers n_seg n_donor
-  pheno.csv            the phenotype rows kept, plus TAXON, F1FAMILY (accession + F1 plant), SAMPLE, and with
+  pheno.csv            the phenotype rows kept, plus TAXON, F1FAMILY (accession + teosinte plant + F1 plant, e.g.
+                       Zv.0200_P3_P2: the first _P is the teosinte plant, the second the F1 plant), TEOPLANT
+                       (accession + teosinte plant, e.g. Zv.0200_P3; called F1FAMILY before 24 Dec 2026), SAMPLE, and with
                        --metadata SUBTAXON (Zx split by race: Zx_Chal, Zx_Dura, Zx_Mesa, Zx_Nobo) and ELEVATION
   K_matrix_chr{c}.txt  LOCO kinship, first column ID, header row of IDs
   gene_positions.tsv   with --genes and --gff: NAME GENE_ID CHR START END of genes to mark on the plots
@@ -110,10 +112,10 @@ def main():
         if taxon == "Zx" and acc in race: return "Zx_" + race[acc]
         return taxon
     with open(f"{a.out_dir}/pheno.csv", "w", newline="") as f:
-        w = csv.writer(f); w.writerow(head + ["TAXON", "F1FAMILY", "SAMPLE", "SUBTAXON", "ELEVATION"])
+        w = csv.writer(f); w.writerow(head + ["TAXON", "F1FAMILY", "TEOPLANT", "SAMPLE", "SUBTAXON", "ELEVATION"])
         for r in keep:
             tx = P[r[isid]]["GROUP"]
-            w.writerow(r + [tx, "_".join(r[0].split("_")[:2]), r[isid], subtaxon(tx, r[0]), elev.get(r[0].split("_")[0], "")])
+            w.writerow(r + [tx, "_".join(r[0].split("_")[:3]), "_".join(r[0].split("_")[:2]), r[isid], subtaxon(tx, r[0]), elev.get(r[0].split("_")[0], "")])
     if a.metadata:
         from collections import Counter
         print("SUBTAXON:", dict(Counter(subtaxon(P[r[isid]]["GROUP"], r[0]) for r in keep)))

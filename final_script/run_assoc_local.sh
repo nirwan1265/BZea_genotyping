@@ -16,7 +16,7 @@
 #   THRESHOLD -log10 p used when a trait has no permutations (NPERM=0)
 #   CORES     cores for GridLMM (default 4)
 #   PY        python with pandas (default: python, else python3)
-#   FIXED_COL TAXON (default), SUBTAXON (mexicana split by race; output in assoc_gridlmm_spats_subtaxon) or F1FAMILY
+#   FIXED_COL TAXON (default), SUBTAXON (mexicana split by race; output in assoc_gridlmm_spats_subtaxon) or F1FAMILY (F1 plant) / TEOPLANT (teosinte plant)
 #   MARK_GENES=1  label the known flowering genes on the Manhattan plots (default 0: no labels)
 # Output in $IN/assoc_gridlmm_spats/:
 #   manhattan_<TRAIT>_ALL_{add,dom}.png, summary_<TRAIT>.tsv, scan_<TRAIT>.tsv

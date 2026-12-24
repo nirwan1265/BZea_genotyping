@@ -56,14 +56,19 @@ def main():
     ap.add_argument("--meta", required=True)
     ap.add_argument("--out_dir", required=True)
     ap.add_argument("--label", default="", help="optional text added to the figure titles")
+    ap.add_argument("--family_level", choices=["f1", "teosinte"], default="f1",
+                    help="as step 22: f1 = accession + teosinte plant + F1 plant (Zv.0200_P3_P2); teosinte = Zv.0200_P3. "
+                         "Reads stats_overall[_teosinte_plant].tsv and stats_by_chrom[...] to match")
     a = ap.parse_args()
+    sfx = "" if a.family_level == "f1" else "_teosinte_plant"
+    famword, famone = ("F1 plants", "F1 plant") if a.family_level == "f1" else ("teosinte plants", "teosinte plant")
     os.makedirs(a.out_dir, exist_ok=True)
     plt.rcParams.update({"font.family": "DejaVu Sans", "figure.dpi": 100, "savefig.dpi": 200, "axes.titlesize": 11,
                          "axes.titleweight": "bold", "axes.titlecolor": INK, "axes.labelcolor": INK2, "axes.labelsize": 9.5})
     sub = f" ({a.label})" if a.label else ""
 
     st = collections.defaultdict(dict)
-    with open(f"{a.stats_dir}/stats_overall.tsv") as f:
+    with open(f"{a.stats_dir}/stats_overall{sfx}.tsv") as f:
         for r in csv.DictReader(f, delimiter="\t"):
             st[r["SCOPE"]][r["MEASURE"]] = (100 * float(r["OBSERVED"]), 100 * float(r["CI_LOW"]), 100 * float(r["CI_HIGH"]),
                                             float(r["P"]), int(r["FAMILIES"]), int(r["POOLS"]))
@@ -89,7 +94,7 @@ def main():
     axs[0].set_ylabel("% of genome"); axs[0].set_ylim(0, 14.5)
     nf, npool = st["ALL"]["SEG"][4:6]
     fig.suptitle(f"Observed vs expected BC2S3, all taxa{sub}", x=0.01, ha="left", fontsize=11, fontweight="bold", color=INK)
-    fig.text(0.01, 0.875, f"{npool:,} pools, {nf} F1 families. Bars: observed (95% bootstrap CI). Black line: expected.\n"
+    fig.text(0.01, 0.875, f"{npool:,} pools, {nf} {famword}. Bars: observed (95% bootstrap CI). Black line: expected.\n"
              "Plant genotypes come from the pool states: AB = SEG/2, BB = DONOR + SEG/4. Donor alleles = DONOR + SEG/2.",
              fontsize=8.5, color=INK2)
     fig.tight_layout(rect=(0, 0, 1, 0.86)); fig.savefig(f"{a.out_dir}/fig1_overall.png"); plt.close(fig)
@@ -120,7 +125,7 @@ def main():
         next(f)
         for line in f:
             p = line.rstrip("\r\n").split("\t")
-            if len(p) > 1: fam[p[0]] = "_".join(p[1].split("_")[:2])
+            if len(p) > 1: fam[p[0]] = "_".join(p[1].split("_")[:2 if a.family_level == "teosinte" else 3])
     by = collections.defaultdict(list); share = []
     with open(f"{a.stats_dir}/pool_summary.tsv") as f:
         for r in csv.DictReader(f, delimiter="\t"):
@@ -146,7 +151,7 @@ def main():
     a1.annotate(f"all pools {st['ALL']['DONOR_ALLELES'][0]:.1f}%", (len(rows) - 0.2, st["ALL"]["DONOR_ALLELES"][0]), xytext=(4, 0),
                 textcoords="offset points", va="center", fontsize=8.5, color=INK2)
     a1.set_ylabel("Donor alleles (% of genome)"); a1.set_ylim(0, 18)
-    a1.set_title(f"Per F1 family{sub}: donor alleles (top) and share of donor-carrying plants that are het (bottom)", loc="left")
+    a1.set_title(f"Per {famone}{sub}: donor alleles (top) and share of donor-carrying plants that are het (bottom)", loc="left")
     a2.bar(x, [r[4] for r in rows], width=0.78, color=cols, zorder=3)
     exp_line(a2, -0.8, len(rows) - 0.2, EXP["AB_OF_DONOR_PLANTS"], "expected 22.2%")
     a2.axhline(st["ALL"]["AB_OF_DONOR_PLANTS"][0], color=INK2, lw=1, zorder=2)
@@ -166,13 +171,13 @@ def main():
     labs = [f"{NAME[t]}: {sum(1 for r in rows if r[0] == t)} fam., {sum(r[2] for r in rows if r[0] == t)} pools" for t in present]
     a1.legend(hs, labs, ncol=3, fontsize=8.5, frameon=False,
               loc="upper left", bbox_to_anchor=(0, 1.0))
-    fig.text(0.01, 0.005, "Each bar is one F1 family (mean of its pools), sorted by donor alleles within taxon. "
+    fig.text(0.01, 0.005, f"Each bar is one {famone} (mean of its pools), sorted by donor alleles within taxon. "
              "Grey line: mean over all pools. Black line: expected BC2S3.", fontsize=8.5, color=INK2)
     fig.tight_layout(rect=(0, 0.06, 1, 1)); fig.savefig(f"{a.out_dir}/fig3_by_family.png"); plt.close(fig)
 
     # ---- fig 4: by chromosome
     ch = collections.defaultdict(dict)
-    with open(f"{a.stats_dir}/stats_by_chrom.tsv") as f:
+    with open(f"{a.stats_dir}/stats_by_chrom{sfx}.tsv") as f:
         for r in csv.DictReader(f, delimiter="\t"):
             ch[r["CHROM"]][r["MEASURE"]] = (100 * float(r["OBSERVED"]), 100 * float(r["CI_LOW"]), 100 * float(r["CI_HIGH"]))
     cs = sorted(ch, key=lambda c: int(c.replace("chr", "")) if c.replace("chr", "").isdigit() else 99)

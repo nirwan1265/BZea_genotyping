@@ -2,12 +2,15 @@
 ## =============================================================================
 ## 39 — Is each QTL carried by many families, and does it show in both years?
 ##      For every QTL that holds in the joint model (step 29: joint -log10 p > -log10(0.05 / number of QTL of the trait)):
-##   Families: carrier plots (teosinte copies > 0 at the QTL window, step 25), carrier accessions and F1 families
-##     (F1 family = accession + F1 plant, e.g. Zv.0200_P3), and the share of carrier plots in the largest family.
+##   Families: carrier plots (teosinte copies > 0 at the QTL window, step 25), carrier accessions and families, and the
+##     share of carrier plots in the largest family. Family (6th argument): f1 (default) = all plots from one F1 plant,
+##     accession + first two _P (Zv.0200_P3_P2 in Zv.0200_P3_P2_P1.1.1.1; the first _P is the teosinte plant, the
+##     second the F1 plant), so all its carriers share one teosinte haplotype; teosinte = all plots from one teosinte
+##     plant (Zv.0200_P3; the grouping used before 24 Dec 2026, when it was called F1 family). Read from the line name.
 ##   Effect: y ~ TAXON + dos + polygenic background (LOCO kinship of the QTL's chromosome; h2 by maximum likelihood
 ##     on a grid, effects by GLS, as in step 38), with all plots and with all plots of the largest carrier family
 ##     left out. This is the single-QTL effect (as in the scan), not the joint-model effect.
-##   Families that agree: in each F1 family with carrier and non-carrier plots, carrier mean minus non-carrier mean;
+##   Families that agree: in each family with carrier and non-carrier plots, carrier mean minus non-carrier mean;
 ##     how many of these families differ in the direction of the QTL effect.
 ##   Years: the same single-QTL model on each year's BLUEs alone (data/phenotypes/BZea_spats_BLUEs_<YEAR>.csv,
 ##     step 28): effect per copy and -log10 p in 2023 and in 2025 (traits not measured in a year are left empty).
@@ -15,17 +18,22 @@
 ##     together, so this checks consistency, not independent replication.
 ## Usage (from the repo root; step-25 inputs as in step 26):
 ##   Rscript final_script/39_qtl_families_years.R $HOME/bzea_assoc_fix1 data/introgression_fix1 \
-##     "DTS DTA ASI NBR SPAD2 PH EH EN Prolif SL BL BW" data/introgression_fix1/checks/qtl_families_years.tsv data/phenotypes
+##     "DTS DTA ASI NBR SPAD2 PH EH EN Prolif SL BL BW" data/introgression_fix1/checks/qtl_families_years.tsv data/phenotypes f1
+##   (teosinte-plant grouping: last argument teosinte, out .../qtl_families_years_teosinte_plant.tsv)
 ## Needs: R with data.table.
 ## =============================================================================
 suppressPackageStartupMessages(library(data.table))
 a <- commandArgs(TRUE)
-if (length(a) < 5) stop("usage: Rscript 39_qtl_families_years.R <step-25 dir> <results dir> <\"traits\"> <out tsv> <phenotype dir>")
+if (length(a) < 5) stop("usage: Rscript 39_qtl_families_years.R <step-25 dir> <results dir> <\"traits\"> <out tsv> <phenotype dir> [f1|teosinte]")
 in_dir <- a[1]; base <- a[2]; traits <- strsplit(a[3], " ")[[1]]; out <- a[4]; pdir <- a[5]
+level <- if (length(a) >= 6) a[6] else "f1"
+if (!level %in% c("f1", "teosinte")) stop("family level must be f1 or teosinte")
+fam_of <- function(line) vapply(strsplit(line, "_"), function(p) paste(head(p, if (level == "f1") 3 else 2), collapse = "_"), "")
 YP <- lapply(c(`2023` = "2023", `2025` = "2025"), function(y) fread(file.path(pdir, sprintf("BZea_spats_BLUEs_%s.csv", y)), data.table = FALSE))
 dir.create(dirname(out), showWarnings = FALSE, recursive = TRUE)
 
 ph <- fread(file.path(in_dir, "pheno.csv"), data.table = FALSE); names(ph)[1] <- "Line"
+ph$FAM <- fam_of(ph$Line)
 hdr <- names(fread(file.path(in_dir, "geno_dosage.csv"), nrows = 0))
 Kc <- list()
 getK <- function(chr) {
@@ -64,20 +72,20 @@ for (tr in traits) {
     q <- Q[i, ]
     if (!(q$mlog10p_joint > cut) || !(q$qtl %in% hdr)) next
     g <- fread(file.path(in_dir, "geno_dosage.csv"), select = c(hdr[1], q$qtl), data.table = FALSE)
-    d <- ph[!is.na(ph[[tr]]), c("Line", "TAXON", "F1FAMILY", tr)]; names(d)[4] <- "y"
+    d <- ph[!is.na(ph[[tr]]), c("Line", "TAXON", "FAM", tr)]; names(d)[4] <- "y"
     d$dos <- g[[2]][match(d$Line, g[[1]])]; d <- d[!is.na(d$dos), ]
     d$acc <- sub("_.*", "", d$Line)
     car <- d[d$dos > 0, ]
-    fam_n <- sort(table(car$F1FAMILY), decreasing = TRUE)
+    fam_n <- sort(table(car$FAM), decreasing = TRUE)
     top <- names(fam_n)[1]
     K <- getK(q$chr)
-    f_all <- lmmK(d, K); f_drop <- lmmK(d[d$F1FAMILY != top, ], K)
-    sib <- sapply(split(d, d$F1FAMILY), function(x) if (any(x$dos > 0) && any(x$dos == 0))
+    f_all <- lmmK(d, K); f_drop <- lmmK(d[d$FAM != top, ], K)
+    sib <- sapply(split(d, d$FAM), function(x) if (any(x$dos > 0) && any(x$dos == 0))
       mean(x$y[x$dos > 0]) - mean(x$y[x$dos == 0]) else NA)
     sib <- sib[!is.na(sib)]
     y23 <- yr(d, tr, "2023", K); y25 <- yr(d, tr, "2025", K)
     rows[[length(rows) + 1]] <- data.frame(
-      trait = tr, Q = paste0("Q", i), qtl = q$qtl, effect_joint = round(q$effect_per_copy_joint, 3),
+      trait = tr, family_level = level, Q = paste0("Q", i), qtl = q$qtl, effect_joint = round(q$effect_per_copy_joint, 3),
       carrier_plots = nrow(car), carrier_accessions = length(unique(car$acc)), carrier_families = length(fam_n),
       largest_family = top, largest_family_share = round(as.numeric(fam_n[1]) / nrow(car), 3),
       effect_all = round(f_all["beta"], 3), mlog10p_all = round(-log10(f_all["p"]), 2),

@@ -34,7 +34,7 @@ NT=$(( (${#ALL[@]} + SAMPLES_PER_TASK - 1) / SAMPLES_PER_TASK ))
 (( IDX <= NT )) || { echo "task ${IDX} > ${NT} tasks needed for ${#ALL[@]} pools; nothing to do"; exit 0; }
 FIRST=$(( (IDX - 1) * SAMPLES_PER_TASK ))
 
-# pool -> BC1 family (first two pedigree fields), from the metadata (CRLF line endings)
+# pool -> family (first two pedigree fields = accession + teosinte plant), from the metadata (CRLF line endings)
 declare -A FAMILY
 while IFS=$'\t' read -r sid geno; do
   FAMILY[$sid]=$(echo "$geno" | cut -d_ -f1,2)

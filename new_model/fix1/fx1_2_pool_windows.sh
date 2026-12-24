@@ -5,7 +5,7 @@
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=8
-#SBATCH --time=12:00:00
+#SBATCH --time=02:00:00   # 2 pools; step 17 counted 4 pools in ~40 min. A short limit lets Slurm backfill
 #SBATCH --mem=48G
 ##SBATCH --partition=compute   # uncomment and set if your account needs a partition
 # =============================================================================

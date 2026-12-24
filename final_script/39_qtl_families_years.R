@@ -19,7 +19,7 @@
 ## Usage (from the repo root; step-25 inputs as in step 26):
 ##   Rscript final_script/39_qtl_families_years.R $HOME/bzea_assoc_fix1 data/introgression_fix1 \
 ##     "DTS DTA ASI NBR SPAD2 PH EH EN Prolif SL BL BW" data/introgression_fix1/checks/qtl_families_years.tsv data/phenotypes f1
-##   (teosinte-plant grouping: last argument teosinte, out .../qtl_families_years_teosinte_plant.tsv)
+##   (teosinte-plant grouping: last argument teosinte)
 ## Needs: R with data.table.
 ## =============================================================================
 suppressPackageStartupMessages(library(data.table))

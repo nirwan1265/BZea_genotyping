@@ -17,4 +17,4 @@ BC1_OK_LABELS="no problem found;check"   # BC1 pools whose lines are used; "labe
 BC1_POOLS_PER_TASK=${BC1_POOLS_PER_TASK:-2}
 BC1_HMM_POOLS_PER_TASK=${BC1_HMM_POOLS_PER_TASK:-2}   # bc1_4: HMM pools per array task
 BC1_PREV_RHO=1.5                         # rho picked by the with_levels run (data/introgression_fix1/rho_loglik.tsv)
-BC1_HMM_DIR=${BC1_HMM_DIR:-${BC1_DIR}/hmm3}   # bc1_4 output. hmm/ 100 kb bins; hmm2/ HMM windows, DONOR = full rate; hmm3/ DONOR = top SEG fraction
+BC1_HMM_DIR=${BC1_HMM_DIR:-${BC1_DIR}/hmm4}   # bc1_4 output. hmm/ 100 kb bins; hmm2/ HMM windows, DONOR = full rate; hmm3/ DONOR = top SEG fraction; hmm4/ SEG = best fraction

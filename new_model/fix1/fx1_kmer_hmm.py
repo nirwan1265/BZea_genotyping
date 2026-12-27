@@ -13,10 +13,10 @@ new_model/fix1 — copy of new_model/20n_kmer_hmm.py with the fix-1 option --fix
 
   --bc1_windows FILE (with --bc1_prev_dir; new_model/bc1): a second count per window, x = teosinte-allele k-mers found
   of n BC1 SNP sites (bc1_hmm_windows.tsv.gz, the pool's own teosinte plant). x | state ~ beta-binomial with mean
-    B73: b (the pool's background)   SEG: b + (1-b)(1 - e^(-lam_a f)) for each donor fraction f, inside the SEG
-    mixture, so r and x share the same f; lam_a is fitted so that f = 1 gives the pool's full rate p1.
-    DONOR: the rate of the highest SEG fraction (11/12), not p1: at 9-12 copies the count barely changes, and a
-    pilot run with DONOR = p1 moved 366 Mb of 9-10-copy SEG to DONOR. So x separates B73 from teosinte, r the dose.
+    B73: b (the pool's background)   SEG: the best fit over donor fractions f of b + (1-b)(1 - e^(-lam_a f)),
+    lam_a fitted so that f = 1 gives the pool's full rate p1   DONOR: the rate of the highest SEG fraction (11/12).
+    So x separates B73 from teosinte and r alone sets the dose (SEG vs DONOR): in pilot runs, DONOR = p1, or x coupled
+    to r inside the SEG mixture, moved ~365 Mb of 9-10-copy SEG (B73 k-mers still at 2-3 of 12 copies) to DONOR.
     b, p1 and the overdispersion are set per pool from its earlier calls (--bc1_prev_dir at --bc1_prev_rho).
     The file must be bc1_hmm_windows.tsv.gz (counts on the HMM's own windows). Pools without BC1 windows run as before.
 
@@ -114,7 +114,7 @@ def norm_logpdf(x, m, s):
 def emission_ll(r, sig, dw, lam, fs, fw, eps, tau=None, bc1=None):
     """log P(r | state) per window, columns B73, SEG, DONOR. tau: per-window SD of the DONOR level (or None).
     bc1 (option): (lB_x, lS_x, lD_x), log P(teosinte k-mers found | state) per window (lS_x: windows x fractions),
-    added to each state; in SEG it is added per donor fraction, so both signals share the same fraction."""
+    added to each state; for SEG the best-fitting fraction is used."""
     out = math.log(eps / 2.0)
     mix = lambda lp: np.logaddexp(math.log(1 - eps) + lp, out)
     tau = np.zeros_like(r) if tau is None else tau
@@ -128,10 +128,10 @@ def emission_ll(r, sig, dw, lam, fs, fw, eps, tau=None, bc1=None):
         lS = mix(lS)
         return np.vstack([lB, lS, lD]).T
     lB_x, lS_x, lD_x = bc1
-    lSf = mix(norm_logpdf(r[:, None], mu, sS)) + lS_x                           # windows x fractions
-    m = lSf.max(axis=1, keepdims=True)
-    lS = m[:, 0] + np.log(np.sum(fw[None, :] * np.exp(lSf - m), axis=1) + 1e-300)
-    return np.vstack([lB + lB_x, lS, lD + lD_x]).T
+    lS = mix(np.log(np.sum(fw[None, :] * np.exp(norm_logpdf(r[:, None], mu, sS)), axis=1) + 1e-300))
+    # BC1 term for SEG: the best-fitting fraction (not mixed with the fraction prior). Coupled inside the mixture,
+    # a count near the full rate left only the rare 9-11/12 fractions, and 363 Mb of SEG went to DONOR in the pilot.
+    return np.vstack([lB + lB_x, lS + lS_x.max(axis=1), lD + lD_x]).T
 
 
 def bb_ll(x, n, p, phi):

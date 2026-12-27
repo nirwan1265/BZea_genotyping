@@ -13,8 +13,10 @@ new_model/fix1 — copy of new_model/20n_kmer_hmm.py with the fix-1 option --fix
 
   --bc1_windows FILE (with --bc1_prev_dir; new_model/bc1): a second count per window, x = teosinte-allele k-mers found
   of n BC1 SNP sites (bc1_hmm_windows.tsv.gz, the pool's own teosinte plant). x | state ~ beta-binomial with mean
-    B73: b (the pool's background)   DONOR: p1 (the pool's full rate)   SEG: b + (1-b)(1 - e^(-lam_a f)) for each
-    donor fraction f, inside the SEG mixture, so r and x share the same f; lam_a is fitted so that f = 1 gives p1.
+    B73: b (the pool's background)   SEG: b + (1-b)(1 - e^(-lam_a f)) for each donor fraction f, inside the SEG
+    mixture, so r and x share the same f; lam_a is fitted so that f = 1 gives the pool's full rate p1.
+    DONOR: the rate of the highest SEG fraction (11/12), not p1: at 9-12 copies the count barely changes, and a
+    pilot run with DONOR = p1 moved 366 Mb of 9-10-copy SEG to DONOR. So x separates B73 from teosinte, r the dose.
     b, p1 and the overdispersion are set per pool from its earlier calls (--bc1_prev_dir at --bc1_prev_rho).
     The file must be bc1_hmm_windows.tsv.gz (counts on the HMM's own windows). Pools without BC1 windows run as before.
 
@@ -155,7 +157,7 @@ def bc1_terms(x, n, prev, lam, fs, p1_default):
     den = np.sum(nb[big] * (nb[big] - 1) * b * (1 - b))
     phi = float(np.clip(num / den if den > 0 else 0.01, 1e-4, 0.3))
     pf = b + (1 - b) * (1 - np.exp(-lam_a * fs))                                 # per SEG fraction
-    pD = p1
+    pD = float(pf.max())   # DONOR = the highest SEG fraction: the count saturates at high dose, so r alone sets SEG vs DONOR
     z = np.zeros(len(n))
     lB = np.where(has, bb_ll(x, n, b, phi), z)
     lD = np.where(has, bb_ll(x, n, pD, phi), z)

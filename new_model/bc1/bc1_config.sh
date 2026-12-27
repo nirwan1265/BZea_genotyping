@@ -15,3 +15,5 @@ BC1_FLANK=15                             # no other BC1 site within 15 bp on eit
 BC1_PLANTS=(Zd.0030_P2 Zh.0030_P4 Zl.0020_P3 Zx.0580_P2 Zv.0300_P1 Zv.0470_P2)
 BC1_OK_LABELS="no problem found;check"   # BC1 pools whose lines are used; "label doubtful" and "mixed DNA" are left out
 BC1_POOLS_PER_TASK=${BC1_POOLS_PER_TASK:-2}
+BC1_HMM_POOLS_PER_TASK=${BC1_HMM_POOLS_PER_TASK:-2}   # bc1_4: HMM pools per array task
+BC1_PREV_RHO=1.5                         # rho picked by the with_levels run (data/introgression_fix1/rho_loglik.tsv)

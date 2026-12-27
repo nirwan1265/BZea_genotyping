@@ -11,6 +11,13 @@ new_model/fix1 — copy of new_model/20n_kmer_hmm.py with the fix-1 option --fix
   is used if B73 has >= --min_new informative k-mers (old windows: >= --min_b73_kmers B73 k-mers).
   Pools without new windows, controls and taxa without a choice file run exactly as step 20.
 
+  --bc1_windows FILE (with --bc1_prev_dir; new_model/bc1): a second count per window, x = teosinte-allele k-mers found
+  of n BC1 SNP sites (bc1_pilot_windows.tsv.gz, the pool's own teosinte plant). x | state ~ beta-binomial with mean
+    B73: b (the pool's background)   DONOR: b + (1-b) q (1 - e^-lam)   SEG: b + (1-b) q (1 - e^(-lam f)) for each
+    donor fraction f, inside the SEG mixture, so r and x share the same f. lam: the pool's k-mer coverage (as for r);
+    q: share of the plant's sites on this line's haplotype. b, the full rate (q) and the overdispersion are set per pool
+    from its earlier calls (--bc1_prev_dir at --bc1_prev_rho). Pools without BC1 windows run as before.
+
 --- description of 20n ---
 new_model / 20n — copy of final_script/20_kmer_hmm.py with one addition: --level_dir.
 
@@ -102,8 +109,10 @@ def norm_logpdf(x, m, s):
     return -0.5 * ((x - m) / s) ** 2 - np.log(s) - 0.9189385332
 
 
-def emission_ll(r, sig, dw, lam, fs, fw, eps, tau=None):
-    """log P(r | state) per window, columns B73, SEG, DONOR. tau: per-window SD of the DONOR level (or None)."""
+def emission_ll(r, sig, dw, lam, fs, fw, eps, tau=None, bc1=None):
+    """log P(r | state) per window, columns B73, SEG, DONOR. tau: per-window SD of the DONOR level (or None).
+    bc1 (option): (lB_x, lS_x, lD_x), log P(teosinte k-mers found | state) per window (lS_x: windows x fractions),
+    added to each state; in SEG it is added per donor fraction, so both signals share the same fraction."""
     out = math.log(eps / 2.0)
     mix = lambda lp: np.logaddexp(math.log(1 - eps) + lp, out)
     tau = np.zeros_like(r) if tau is None else tau
@@ -112,9 +121,45 @@ def emission_ll(r, sig, dw, lam, fs, fw, eps, tau=None):
     g = (1 - np.exp(-(1 - fs) * lam)) / (1 - math.exp(-lam))                     # per fraction
     mu = dw[:, None] + (1 - dw[:, None]) * g[None, :]                            # windows x fractions
     sS = np.sqrt(sig[:, None] ** 2 + (tau[:, None] * (1 - g[None, :])) ** 2)
-    lS = np.log(np.sum(fw[None, :] * np.exp(norm_logpdf(r[:, None], mu, sS)), axis=1) + 1e-300)
-    lS = mix(lS)
-    return np.vstack([lB, lS, lD]).T
+    if bc1 is None:
+        lS = np.log(np.sum(fw[None, :] * np.exp(norm_logpdf(r[:, None], mu, sS)), axis=1) + 1e-300)
+        lS = mix(lS)
+        return np.vstack([lB, lS, lD]).T
+    lB_x, lS_x, lD_x = bc1
+    lSf = mix(norm_logpdf(r[:, None], mu, sS)) + lS_x                           # windows x fractions
+    m = lSf.max(axis=1, keepdims=True)
+    lS = m[:, 0] + np.log(np.sum(fw[None, :] * np.exp(lSf - m), axis=1) + 1e-300)
+    return np.vstack([lB + lB_x, lS, lD + lD_x]).T
+
+
+def bb_ll(x, n, p, phi):
+    """beta-binomial log-likelihood without the binomial coefficient (the same in every state). p: mean, phi: overdispersion"""
+    from scipy.special import betaln
+    al = p * (1 - phi) / phi; be = (1 - p) * (1 - phi) / phi
+    return betaln(x + al, n - x + be) - betaln(al, be)
+
+
+def bc1_terms(x, n, prev, lam, fs, p1_default):
+    """BC1 teosinte-allele term per window (see --bc1_windows). prev: earlier calls (0 B73, 1 SEG, 2 DONOR, -1 none),
+    used only to set this pool's background b, full rate p1 and overdispersion phi."""
+    has = n > 0
+    nb, xb = n[has & (prev == 0)], x[has & (prev == 0)]
+    b = max(1e-4, xb.sum() / max(nb.sum(), 1))
+    nd, xd = n[has & (prev == 2)], x[has & (prev == 2)]
+    p1 = xd.sum() / nd.sum() if nd.sum() >= 1000 else p1_default
+    p1 = min(max(p1, 2 * b), 0.95)
+    q = min(1.0, max(0.05, (p1 - b) / (1 - b) / (1 - math.exp(-lam))))           # share of the plant's sites on this line's haplotype
+    big = nb >= 10                                                               # overdispersion from B73 windows (moments)
+    num = np.sum((xb[big] - nb[big] * b) ** 2) - np.sum(nb[big] * b * (1 - b))
+    den = np.sum(nb[big] * (nb[big] - 1) * b * (1 - b))
+    phi = float(np.clip(num / den if den > 0 else 0.01, 1e-4, 0.3))
+    pf = b + (1 - b) * q * (1 - np.exp(-lam * fs))                               # per SEG fraction
+    pD = b + (1 - b) * q * (1 - math.exp(-lam))
+    z = np.zeros(len(n))
+    lB = np.where(has, bb_ll(x, n, b, phi), z)
+    lD = np.where(has, bb_ll(x, n, pD, phi), z)
+    lS = np.where(has[:, None], bb_ll(x[:, None], n[:, None], pf[None, :], phi), 0.0)
+    return (lB, lS, lD), dict(b=b, p1=p1, q=q, phi=phi, sites=int(n.sum()))
 
 
 def main():
@@ -146,7 +191,12 @@ def main():
     ap.add_argument("--new_win_dir", default="", help="fix1 windows: <TAXON>/<SAMPLE>.tsv.gz")
     ap.add_argument("--new_ref_dir", default="", help="fix1 sets: B73_inf_<TAXON>.tsv.gz")
     ap.add_argument("--min_new", type=float, default=200, help="informative B73 k-mers needed in a switched window")
+    ap.add_argument("--bc1_windows", default="", help="new_model/bc1: bc1_pilot_windows.tsv.gz; adds the BC1 teosinte-allele term")
+    ap.add_argument("--bc1_prev_dir", default="", help="earlier hmm/ npz (same pools): sets each pool's BC1 background and full rate")
+    ap.add_argument("--bc1_prev_rho", type=float, default=1.5, help="rho of the earlier calls used with --bc1_prev_dir")
+    ap.add_argument("--bc1_p1_default", type=float, default=0.30, help="full BC1 rate for pools with < 1000 sites in DONOR")
     a = ap.parse_args()
+    if a.bc1_windows and not a.bc1_prev_dir: sys.exit("--bc1_windows needs --bc1_prev_dir")
 
     rho_grid = [float(x) for x in a.rho_grid.split(",")]
     scale_grid = [float(x) for x in a.scale_grid.split(",")]
@@ -256,6 +306,20 @@ def main():
     cm = np.array([H.interp_cm(*maps[c], int(p) + 50000) for c, p in zip(chrom, start)])
     os.makedirs(a.out_dir, exist_ok=True)
 
+    bc1 = {}                                                                     # SAMPLE -> (x, n) per window
+    if a.bc1_windows:
+        import pandas as pd
+        want = set(a.samples.split(","))
+        bw = pd.read_csv(a.bc1_windows, sep="\t", usecols=["SAMPLE", "ROLE", "chrom", "win", "n_sites", "alt_found"])
+        bw = bw[(bw["ROLE"] == "donor") & bw["SAMPLE"].isin(want)]
+        pos = {(c, int(s) // 100000): i for i, (c, s) in enumerate(zip(chrom, start))}
+        for S_, g in bw.groupby("SAMPLE"):
+            ii = np.array([pos.get((c, int(w) // 100000), -1) for c, w in zip(g["chrom"], g["win"])])
+            k = ii >= 0; x = np.zeros(len(B)); n = np.zeros(len(B))
+            x[ii[k]] = g["alt_found"].values[k]; n[ii[k]] = g["n_sites"].values[k]
+            bc1[S_] = (x, n)
+        print(f"BC1 term: {len(bc1)} of {len(want)} pools have BC1 windows")
+
     for S in a.samples.split(","):
         if not os.path.exists(f"{a.win_dir}/{S}.tsv.gz"):
             print(f"{S}: no windows (step 17)"); continue
@@ -311,11 +375,23 @@ def main():
         if fx is not None and kind == "assembly_scale":                 # switched windows: level and spread from our pools
             dw0 = np.where(fx["use"], fx["level"], dw0)
             if tau0 is not None: tau0 = np.where(fx["use"], fx["tau"], tau0)
+        bterm, binfo = None, {}
+        if S in bc1:
+            pf = f"{a.bc1_prev_dir}/{S}.npz"
+            if os.path.exists(pf):
+                with np.load(pf, allow_pickle=True) as z:
+                    jp = int(np.argmin(np.abs(z["rho_grid"] - a.bc1_prev_rho))); prev = z["states_R1"][jp].astype(int)
+                x, n = bc1[S]; n = np.where(ok, n, 0); x = np.where(ok, x, 0)
+                bterm, binfo = bc1_terms(x, n, prev, lam, fs, a.bc1_p1_default)
+                print(f"{S}: BC1 term on {int((n > 0).sum())} windows, {binfo['sites']} sites | background {binfo['b']:.4f} "
+                      f"full {binfo['p1']:.3f} haplotype share {binfo['q']:.2f} overdispersion {binfo['phi']:.4f}")
+            else:
+                print(f"{S}: no earlier calls in {a.bc1_prev_dir}, BC1 term not used")
         em_by_par = {}
         for par in grid:
             dw = np.clip(par * dw0 if dw0 is not None else np.full(len(B), par), 0.01, 0.95)
             tau = None if tau0 is None else np.where(ok, par * tau0, 0.0)
-            em_by_par[par] = emission_ll(np.where(ok, r, 1.0), np.where(ok, sig_w, 1.0), dw, lam, fs, fw, a.eps, tau)
+            em_by_par[par] = emission_ll(np.where(ok, r, 1.0), np.where(ok, sig_w, 1.0), dw, lam, fs, fw, a.eps, tau, bterm)
 
         W = len(B)
         ll = np.zeros(len(rho_grid)); par_best = np.zeros(len(rho_grid))
@@ -338,6 +414,7 @@ def main():
                             param_kind=kind, states_R1=st1, states_R=stR, rigidity=a.rigidity, r=r.astype(np.float32),
                             ok=ok, sigma=sig_p, lam=lam, taxon=tax, role=role.get(S, "NA"), d_spread=bool(tau0 is not None),
                             fix1_windows=int(fx["use"].sum()) if fx is not None else 0,
+                            bc1=np.array([binfo.get(k, np.nan) for k in ("b", "p1", "q", "phi", "sites")], float),
                             level_source=("accession" if (a.acc_level_dir and acc_of.get(S) and os.path.exists(f"{a.acc_level_dir}/{acc_of.get(S)}.npy"))
                                           else "pools" if (a.level_dir and os.path.exists(f"{a.level_dir}/{tax}.npy")) else "assemblies"))
         jb = int(np.argmax(ll)); v = st1[jb][st1[jb] >= 0]

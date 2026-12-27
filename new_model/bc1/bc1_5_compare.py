@@ -32,19 +32,19 @@ def main():
     ap.add_argument("--old_dir", required=True)
     ap.add_argument("--ref_b73", required=True, help="step 19 B73.tsv.gz (the windows)")
     ap.add_argument("--rho", type=float, default=1.5)
+    ap.add_argument("--new_dir", required=True, help="bc1_4 output (BC1_HMM_DIR)")
     a = ap.parse_args()
     D = a.bc1_dir
     chrom, start = windows(a.ref_b73)
     pools = pd.read_csv(os.path.join(D, "pilot_pools.tsv"), sep="\t", dtype=str)
     pools = pools[pools["ROLE"] == "donor"]
-    bw = pd.read_csv(os.path.join(D, "bc1_pilot_windows.tsv.gz"), sep="\t",
-                     usecols=["SAMPLE", "ROLE", "chrom", "win", "n_sites", "alt_found"])
-    bw = bw[bw["ROLE"] == "donor"]
-    pos = {(c, int(s) // 100000): i for i, (c, s) in enumerate(zip(chrom, start))}
+    bw = pd.read_csv(os.path.join(D, "bc1_hmm_windows.tsv.gz"), sep="\t",
+                     usecols=["SAMPLE", "chrom", "start", "n_sites", "alt_found"])
+    pos = {(c, int(s)): i for i, (c, s) in enumerate(zip(chrom, start))}
 
     rows, changes, rho_old, rho_new = [], [], None, None
     for S in pools["SAMPLE"]:
-        fo, fn = f"{a.old_dir}/{S}.npz", f"{D}/hmm/{S}.npz"
+        fo, fn = f"{a.old_dir}/{S}.npz", f"{a.new_dir}/{S}.npz"
         if not (os.path.exists(fo) and os.path.exists(fn)):
             continue
         with np.load(fo, allow_pickle=True) as zo, np.load(fn, allow_pickle=True) as zn:
@@ -56,7 +56,7 @@ def main():
         rho_new = ln if rho_new is None else rho_new + ln
         x = np.zeros(len(chrom)); n = np.zeros(len(chrom))
         g = bw[bw["SAMPLE"] == S]
-        ii = np.array([pos.get((c, int(w) // 100000), -1) for c, w in zip(g["chrom"], g["win"])])
+        ii = np.array([pos.get((c, int(s_)), -1) for c, s_ in zip(g["chrom"], g["start"])])
         k = ii >= 0; x[ii[k]] = g["alt_found"].values[k]; n[ii[k]] = g["n_sites"].values[k]
         both = (so >= 0) & (sn >= 0)
         r = dict(SAMPLE=S, teosinte_plant=pools.loc[pools["SAMPLE"] == S, "teosinte_plant"].iloc[0],

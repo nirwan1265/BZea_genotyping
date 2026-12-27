@@ -12,7 +12,7 @@
 # bc1 / 4 — the fix1 HMM (with_levels settings, unchanged) plus the BC1 teosinte-allele term, on the pilot pools.
 #   Same call as new_model/fix1/fx1_4_run_hmm.sh under fx1_submit_levels.sh, with --bc1_windows and --bc1_prev_dir
 #   (the with_levels calls, to set each pool's BC1 background and full rate). BC1_HMM_POOLS_PER_TASK pools per task.
-#   Output: ${BC1_DIR}/hmm/<SAMPLE>.npz. Env: python with numpy, scipy, pandas (machine_learning).
+#   Output: ${BC1_HMM_DIR}/<SAMPLE>.npz. Env: python with numpy, scipy, pandas (machine_learning).
 #   Submitted by: bash bc1_submit.sh hmm
 # =============================================================================
 set -euo pipefail
@@ -22,11 +22,11 @@ export FX_RUN=with_levels FX_LEVEL_DIR=${KMER_DIR}/new_model/levels
 source "${HERE}/../fix1/fx1_config.sh"; source "${HERE}/bc1_config.sh"
 FINAL_DIR=$(cd "${HERE}/../../final_script" && pwd); MAP_DIR=${FINAL_DIR}/genetic_maps
 python -c "import numpy, scipy, pandas" 2> /dev/null || die "python here lacks numpy/scipy/pandas: activate machine_learning before submitting"
-BW=${BC1_DIR}/bc1_pilot_windows.tsv.gz; PREV=${FXR}/hmm
-[[ -s $BW ]] || die "missing ${BW} (bc1_3)"
+BW=${BC1_DIR}/bc1_hmm_windows.tsv.gz; PREV=${FXR}/hmm
+[[ -s $BW ]] || die "missing ${BW} (rerun: bash bc1_submit.sh windows)"
 [[ -n $(ls "${PREV}"/*.npz 2> /dev/null) ]] || die "no with_levels calls in ${PREV}"
 IDX=${SLURM_ARRAY_TASK_ID:-${1:?usage: bash $0 <task index>}}
-OUT=${BC1_DIR}/hmm; mkdir -p "$OUT"
+OUT=${BC1_HMM_DIR}; mkdir -p "$OUT"
 mapfile -t POOLS < <(awk -F'\t' 'NR > 1 && $2 == "donor" {print $1}' "${BC1_DIR}/pilot_pools.tsv")
 FIRST=$(( (IDX - 1) * BC1_HMM_POOLS_PER_TASK ))
 (( FIRST < ${#POOLS[@]} )) || { echo "task ${IDX}: no pools"; exit 0; }

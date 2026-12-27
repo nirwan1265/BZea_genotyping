@@ -14,4 +14,4 @@ HERE=$(cd "${SLURM_SUBMIT_DIR:-$PWD}" && pwd)
 source "${HERE}/../../final_script/config.sh"
 export FX_RUN=with_levels
 source "${HERE}/../fix1/fx1_config.sh"; source "${HERE}/bc1_config.sh"
-python "${HERE}/bc1_5_compare.py" --bc1_dir "$BC1_DIR" --old_dir "${FXR}/hmm" --ref_b73 "${D19}/B73.tsv.gz" --rho "$BC1_PREV_RHO"
+python "${HERE}/bc1_5_compare.py" --bc1_dir "$BC1_DIR" --old_dir "${FXR}/hmm" --ref_b73 "${D19}/B73.tsv.gz" --rho "$BC1_PREV_RHO" --new_dir "$BC1_HMM_DIR"

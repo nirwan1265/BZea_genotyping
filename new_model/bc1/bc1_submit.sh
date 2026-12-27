@@ -38,7 +38,7 @@ case $PART in
     J=$(sbatch --parsable ${D} bc1_3_windows.sh)
     echo "submitted windows: ${J}. Output: ${BC1_DIR}/bc1_3_summary.txt" ;;
   hmm)
-    [[ -s ${BC1_DIR}/bc1_pilot_windows.tsv.gz ]] || die "no ${BC1_DIR}/bc1_pilot_windows.tsv.gz: run 'bash bc1_submit.sh windows' first"
+    [[ -s ${BC1_DIR}/bc1_hmm_windows.tsv.gz ]] || die "no ${BC1_DIR}/bc1_hmm_windows.tsv.gz: run 'bash bc1_submit.sh windows' first"
     NP=$(awk -F'\t' 'NR > 1 && $2 == "donor"' "${BC1_DIR}/pilot_pools.tsv" | wc -l)
     NT=$(( (NP + BC1_HMM_POOLS_PER_TASK - 1) / BC1_HMM_POOLS_PER_TASK ))
     JH=$(sbatch --parsable --array=1-${NT}%100 bc1_4_hmm.sh)

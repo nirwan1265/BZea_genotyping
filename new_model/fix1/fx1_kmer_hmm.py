@@ -12,11 +12,11 @@ new_model/fix1 — copy of new_model/20n_kmer_hmm.py with the fix-1 option --fix
   Pools without new windows, controls and taxa without a choice file run exactly as step 20.
 
   --bc1_windows FILE (with --bc1_prev_dir; new_model/bc1): a second count per window, x = teosinte-allele k-mers found
-  of n BC1 SNP sites (bc1_pilot_windows.tsv.gz, the pool's own teosinte plant). x | state ~ beta-binomial with mean
-    B73: b (the pool's background)   DONOR: b + (1-b) q (1 - e^-lam)   SEG: b + (1-b) q (1 - e^(-lam f)) for each
-    donor fraction f, inside the SEG mixture, so r and x share the same f. lam: the pool's k-mer coverage (as for r);
-    q: share of the plant's sites on this line's haplotype. b, the full rate (q) and the overdispersion are set per pool
-    from its earlier calls (--bc1_prev_dir at --bc1_prev_rho). Pools without BC1 windows run as before.
+  of n BC1 SNP sites (bc1_hmm_windows.tsv.gz, the pool's own teosinte plant). x | state ~ beta-binomial with mean
+    B73: b (the pool's background)   DONOR: p1 (the pool's full rate)   SEG: b + (1-b)(1 - e^(-lam_a f)) for each
+    donor fraction f, inside the SEG mixture, so r and x share the same f; lam_a is fitted so that f = 1 gives p1.
+    b, p1 and the overdispersion are set per pool from its earlier calls (--bc1_prev_dir at --bc1_prev_rho).
+    The file must be bc1_hmm_windows.tsv.gz (counts on the HMM's own windows). Pools without BC1 windows run as before.
 
 --- description of 20n ---
 new_model / 20n — copy of final_script/20_kmer_hmm.py with one addition: --level_dir.
@@ -148,13 +148,14 @@ def bc1_terms(x, n, prev, lam, fs, p1_default):
     nd, xd = n[has & (prev == 2)], x[has & (prev == 2)]
     p1 = xd.sum() / nd.sum() if nd.sum() >= 1000 else p1_default
     p1 = min(max(p1, 2 * b), 0.95)
-    q = min(1.0, max(0.05, (p1 - b) / (1 - b) / (1 - math.exp(-lam))))           # share of the plant's sites on this line's haplotype
+    lam_a = -math.log(1 - (p1 - b) / (1 - b))                                    # teosinte k-mer coverage, fitted so DONOR = p1
+    q = (p1 - b) / (1 - b) / (1 - math.exp(-lam))                                 # reported only (share on this line's haplotype)
     big = nb >= 10                                                               # overdispersion from B73 windows (moments)
     num = np.sum((xb[big] - nb[big] * b) ** 2) - np.sum(nb[big] * b * (1 - b))
     den = np.sum(nb[big] * (nb[big] - 1) * b * (1 - b))
     phi = float(np.clip(num / den if den > 0 else 0.01, 1e-4, 0.3))
-    pf = b + (1 - b) * q * (1 - np.exp(-lam * fs))                               # per SEG fraction
-    pD = b + (1 - b) * q * (1 - math.exp(-lam))
+    pf = b + (1 - b) * (1 - np.exp(-lam_a * fs))                                 # per SEG fraction
+    pD = p1
     z = np.zeros(len(n))
     lB = np.where(has, bb_ll(x, n, b, phi), z)
     lD = np.where(has, bb_ll(x, n, pD, phi), z)
@@ -191,7 +192,7 @@ def main():
     ap.add_argument("--new_win_dir", default="", help="fix1 windows: <TAXON>/<SAMPLE>.tsv.gz")
     ap.add_argument("--new_ref_dir", default="", help="fix1 sets: B73_inf_<TAXON>.tsv.gz")
     ap.add_argument("--min_new", type=float, default=200, help="informative B73 k-mers needed in a switched window")
-    ap.add_argument("--bc1_windows", default="", help="new_model/bc1: bc1_pilot_windows.tsv.gz; adds the BC1 teosinte-allele term")
+    ap.add_argument("--bc1_windows", default="", help="new_model/bc1: bc1_hmm_windows.tsv.gz; adds the BC1 teosinte-allele term")
     ap.add_argument("--bc1_prev_dir", default="", help="earlier hmm/ npz (same pools): sets each pool's BC1 background and full rate")
     ap.add_argument("--bc1_prev_rho", type=float, default=1.5, help="rho of the earlier calls used with --bc1_prev_dir")
     ap.add_argument("--bc1_p1_default", type=float, default=0.30, help="full BC1 rate for pools with < 1000 sites in DONOR")
@@ -310,11 +311,13 @@ def main():
     if a.bc1_windows:
         import pandas as pd
         want = set(a.samples.split(","))
-        bw = pd.read_csv(a.bc1_windows, sep="\t", usecols=["SAMPLE", "ROLE", "chrom", "win", "n_sites", "alt_found"])
-        bw = bw[(bw["ROLE"] == "donor") & bw["SAMPLE"].isin(want)]
-        pos = {(c, int(s) // 100000): i for i, (c, s) in enumerate(zip(chrom, start))}
+        bw = pd.read_csv(a.bc1_windows, sep="\t", usecols=["SAMPLE", "chrom", "start", "n_sites", "alt_found"])
+        bw = bw[bw["SAMPLE"].isin(want)]
+        pos = {(c, int(s)): i for i, (c, s) in enumerate(zip(chrom, start))}   # exact HMM windows (bc1_hmm_windows.tsv.gz)
         for S_, g in bw.groupby("SAMPLE"):
-            ii = np.array([pos.get((c, int(w) // 100000), -1) for c, w in zip(g["chrom"], g["win"])])
+            ii = np.array([pos.get((c, int(s)), -1) for c, s in zip(g["chrom"], g["start"])])
+            if (ii < 0).any():
+                sys.exit(f"{S_}: {(ii < 0).sum()} BC1 windows are not HMM windows (use bc1_hmm_windows.tsv.gz)")
             k = ii >= 0; x = np.zeros(len(B)); n = np.zeros(len(B))
             x[ii[k]] = g["alt_found"].values[k]; n[ii[k]] = g["n_sites"].values[k]
             bc1[S_] = (x, n)

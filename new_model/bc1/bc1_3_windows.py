@@ -41,7 +41,12 @@ def main():
     ap.add_argument("--tracts", required=True, help="tracts_all.tsv.gz of our calls (SAMPLE GROUP CHROM START END STATE)")
     ap.add_argument("--plants", required=True)
     ap.add_argument("--window", type=int, default=100000)
+    ap.add_argument("--hmm_windows", default="", help="step 19 B73.tsv.gz: also count each donor pool's sites on the HMM's own windows")
     a = ap.parse_args()
+    hchrom = hstart = None
+    if a.hmm_windows:
+        hw_ = pd.read_csv(a.hmm_windows, sep="\t", usecols=["seqname", "start"])
+        hchrom, hstart = hw_["seqname"].values.astype(str), hw_["start"].values.astype(np.int64)
     plants = a.plants.split(",")
     D = a.bc1_dir
     pools = pd.read_csv(os.path.join(D, "pilot_pools.tsv"), sep="\t", dtype=str)
@@ -66,6 +71,17 @@ def main():
         d = d[~d["alt_kmer"].isin(in_ctrl)].reset_index(drop=True)
         d["ref_ok"] = d["ref_kmer"].isin(refu)
         d["win"] = (d["pos"] // a.window) * a.window
+        if hchrom is not None:                                                   # HMM window = last window start <= pos
+            hwi = np.full(len(d), -1)
+            for c in np.unique(d["chrom"].values):
+                gi = np.where(hchrom == c)[0]
+                if not len(gi):
+                    continue
+                o = np.argsort(hstart[gi]); gi = gi[o]
+                m = (d["chrom"].values == c)
+                j = np.searchsorted(hstart[gi], d["pos"].values[m] - 1, side="right") - 1   # starts 0-based, pos 1-based
+                hwi[m] = np.where(j >= 0, gi[np.clip(j, 0, len(gi) - 1)], -1)
+            d["hw"] = hwi
         sites[p] = d
         log.append(f"{p}: {n0} sites; {n0 - n1} alt k-mers in B73 v5; {n1 - len(d)} seen in B73 controls; "
                    f"{len(d)} kept ({d['ref_ok'].sum()} with a single-copy B73 k-mer)")
@@ -93,7 +109,7 @@ def main():
             st[g.index.values] = state_at(sample, c, g["pos"].values)
         return st
 
-    win_rows, state_rows, test_rows = [], [], []
+    win_rows, state_rows, test_rows, hmm_rows = [], [], [], []
     for _, r in pools.iterrows():
         S, role = r["SAMPLE"], r["ROLE"]
         fs = found[S]
@@ -126,6 +142,11 @@ def main():
             if role == "control":
                 w["state"] = "-"
             win_rows.append(w)
+            if role == "donor" and "hw" in d.columns:                           # the HMM's own windows (exact)
+                k = d["hw"].values >= 0
+                hw = pd.DataFrame(dict(hw=d["hw"].values[k], n_sites=1, alt_found=hit[k].astype(int))).groupby("hw").sum()
+                hmm_rows.append(pd.DataFrame(dict(SAMPLE=S, chrom=hchrom[hw.index], start=hstart[hw.index],
+                                                  n_sites=hw["n_sites"].values, alt_found=hw["alt_found"].values)))
             g = t.assign(state=("control" if role == "control" else t["state"])).groupby("state").agg(
                 sites=("n_sites", "sum"), alt_found=("alt_found", "sum"), ref_sites=("ref_sites", "sum"),
                 ref_found=("ref_found", "sum"), n_f1=("n_f1", "sum"), alt_found_f1=("alt_found_f1", "sum")).reset_index()
@@ -135,6 +156,10 @@ def main():
 
     W = pd.concat(win_rows, ignore_index=True)
     W.to_csv(os.path.join(D, "bc1_pilot_windows.tsv.gz"), sep="\t", index=False, compression="gzip")
+    if hmm_rows:
+        pd.concat(hmm_rows, ignore_index=True).to_csv(os.path.join(D, "bc1_hmm_windows.tsv.gz"), sep="\t", index=False,
+                                                      compression="gzip")
+        print(f"WROTE: {D}/bc1_hmm_windows.tsv.gz (donor pools, own plant's sites, on the HMM's windows)")
     B = pd.concat(state_rows, ignore_index=True)
     B["alt_per_site"] = B["alt_found"] / B["sites"].clip(lower=1)
     B["ref_per_site"] = B["ref_found"] / B["ref_sites"].clip(lower=1)

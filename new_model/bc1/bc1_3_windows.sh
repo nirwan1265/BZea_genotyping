@@ -16,4 +16,4 @@ source "${HERE}/../../final_script/config.sh"; source "${HERE}/bc1_config.sh"
 TRACTS=${TRACTS:-${HERE}/../../data/introgression_fix1/tracts_all.tsv.gz}
 [[ -s $TRACTS ]] || die "missing ${TRACTS} (git pull)"
 python "${HERE}/bc1_3_windows.py" --bc1_dir "$BC1_DIR" --tracts "$TRACTS" \
-  --plants "$(IFS=,; echo "${BC1_PLANTS[*]}")" --window "$KMER_WINDOW"
+  --plants "$(IFS=,; echo "${BC1_PLANTS[*]}")" --window "$KMER_WINDOW" --hmm_windows "${D19}/B73.tsv.gz"

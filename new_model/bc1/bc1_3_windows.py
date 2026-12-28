@@ -73,6 +73,8 @@ def main():
     have = {s for s in pools["SAMPLE"] if os.path.exists(os.path.join(D, "counts", f"{s}.txt.gz"))}
     miss = sorted(set(pools["SAMPLE"]) - have)
     print(f"pools with counts: {len(have)} of {len(pools)}" + (f"; missing: {', '.join(miss[:10])}" if miss else ""))
+    if miss:   # never score windows from missing counts: they would read as "no teosinte k-mers"
+        raise SystemExit(f"ERROR: {len(miss)} pools have no counts in {D}/counts (bc1_2 failed or not run): {', '.join(miss[:10])}")
     pools = pools[pools["SAMPLE"].isin(have)].reset_index(drop=True)
     ctrl = pools.loc[pools["ROLE"] == "control", "SAMPLE"].tolist()
 

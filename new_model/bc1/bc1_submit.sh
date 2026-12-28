@@ -56,7 +56,7 @@ case $PART in
     echo "$JC" > "logs/${TAG}_count_jobs.txt"
     echo "submitted prep ${JP} -> count ${JC} (${NP} pools, ${NT} tasks). When it ends: activate machine_learning and run: bash bc1_submit.sh windows ${BC1_SCOPE}" ;;
   windows)
-    D=$(dep_on count); D=${D/afterok/afterany}
+    D=$(dep_on count)
     if [[ $BC1_SCOPE == full ]]; then
       JW=$(sbatch --parsable ${D} --array="$(array_of_plants)" bc1_3_windows.sh)
       J=$(sbatch --parsable --dependency=afterok:${JW} bc1_3_windows.sh merge)

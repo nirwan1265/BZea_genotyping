@@ -33,13 +33,20 @@ def main():
     ap.add_argument("--ref_b73", required=True, help="step 19 B73.tsv.gz (the windows)")
     ap.add_argument("--rho", type=float, default=1.5)
     ap.add_argument("--new_dir", required=True, help="bc1_4 output (BC1_HMM_DIR)")
+    ap.add_argument("--pools_name", default="pilot_pools.tsv")
     a = ap.parse_args()
     D = a.bc1_dir
     chrom, start = windows(a.ref_b73)
-    pools = pd.read_csv(os.path.join(D, "pilot_pools.tsv"), sep="\t", dtype=str)
+    pools = pd.read_csv(os.path.join(D, a.pools_name), sep="\t", dtype=str)
     pools = pools[pools["ROLE"] == "donor"]
-    bw = pd.read_csv(os.path.join(D, "bc1_hmm_windows.tsv.gz"), sep="\t",
-                     usecols=["SAMPLE", "chrom", "start", "n_sites", "alt_found"])
+    import glob
+    bwf = [os.path.join(D, "bc1_hmm_windows.tsv.gz")]
+    if not os.path.exists(bwf[0]):                                          # full run: one file per teosinte plant
+        bwf = sorted(glob.glob(os.path.join(D, "hmm_windows", "*.tsv.gz")))
+    bw = pd.concat([pd.read_csv(f, sep="\t", usecols=["SAMPLE", "chrom", "start", "n_sites", "alt_found"]) for f in bwf],
+                   ignore_index=True)
+    bwg = {k: g for k, g in bw.groupby("SAMPLE")}
+    empty = bw.iloc[:0]
     pos = {(c, int(s)): i for i, (c, s) in enumerate(zip(chrom, start))}
 
     rows, changes, rho_old, rho_new = [], [], None, None
@@ -55,7 +62,7 @@ def main():
         rho_old = lo if rho_old is None else rho_old + lo
         rho_new = ln if rho_new is None else rho_new + ln
         x = np.zeros(len(chrom)); n = np.zeros(len(chrom))
-        g = bw[bw["SAMPLE"] == S]
+        g = bwg.get(S, empty)
         ii = np.array([pos.get((c, int(s_)), -1) for c, s_ in zip(g["chrom"], g["start"])])
         k = ii >= 0; x[ii[k]] = g["alt_found"].values[k]; n[ii[k]] = g["n_sites"].values[k]
         both = (so >= 0) & (sn >= 0)
@@ -79,7 +86,7 @@ def main():
 
     out = [f"pools compared: {len(R)} (rho {a.rho})"]
     mb = R[[c for c in R.columns if c.endswith("_Mb")]].sum()
-    out.append("Mb of calls, old -> new (all pilot pools):")
+    out.append("Mb of calls, old -> new (all pools compared):")
     for i in NAMES:
         out.append("  " + "  ".join(f"{i}->{jj} {mb[f'{i}_to_{jj}_Mb']:9.1f}" for jj in NAMES))
     for (o, nw), g in C.groupby(["old", "new"]):
@@ -88,7 +95,7 @@ def main():
                f"SEG->B73: median {R['SEG_to_B73_Mb'].median():.1f}, max {R['SEG_to_B73_Mb'].max():.1f}")
     out.append("BC1 parameters, median over pools: background {:.4f}, full rate {:.3f}, haplotype share {:.2f}, overdispersion {:.4f}".format(
         *R[["bc1_background", "bc1_full", "bc1_haplotype_share", "bc1_overdispersion"]].median()))
-    out.append(f"best rho over pilot pools: old {grid[int(np.argmax(rho_old))]}, new {grid[int(np.argmax(rho_new))]}")
+    out.append(f"best rho over these pools: old {grid[int(np.argmax(rho_old))]}, new {grid[int(np.argmax(rho_new))]}")
     txt = "\n".join(out); print(txt)
     open(os.path.join(D, "bc1_5_summary.txt"), "w").write(txt + "\n")
 

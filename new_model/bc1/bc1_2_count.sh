@@ -14,6 +14,8 @@
 #   counted from its FASTQ), then kmc_tools intersect with QUERY and dump.
 #   Output: ${BC1_DIR}/counts/<SAMPLE>.txt.gz (k-mer, count in the pool's reads). Pools done are skipped.
 #   Temporary disk ~25 GB per running pool (${BC1_DIR}/tmp, deleted after each pool).
+#   Full run: a donor pool is counted against its own teosinte plant's QUERY (sets/<plant>.QUERY), a B73 control
+#   against ALT_ALL (every plant's alt k-mers).
 # Env: kmc and kmc_tools (kmer_env). Submitted by: bash bc1_submit.sh count
 # =============================================================================
 set -euo pipefail
@@ -23,16 +25,22 @@ need kmc kmc_tools awk gzip
 CPUS=${SLURM_CPUS_PER_TASK:-4}
 KMC_MEM=$(( ${SLURM_MEM_PER_NODE:-24576} / 1024 - 8 )); (( KMC_MEM >= 4 )) || KMC_MEM=4
 IDX=${SLURM_ARRAY_TASK_ID:-${1:?usage: bash $0 <task index>}}
-Q=${BC1_DIR}/sets/QUERY
-[[ -s ${Q}.kmc_pre ]] || die "missing ${Q} (bc1_2_prep)"
-mapfile -t POOLS < <(awk -F'\t' 'NR > 1 {print $1}' "${BC1_DIR}/pilot_pools.tsv")
+mapfile -t POOLS < <(awk -F'\t' 'NR > 1 {print $1}' "$BC1_POOLS")
+mapfile -t PLANT < <(awk -F'\t' 'NR == 1 {for (i = 1; i <= NF; i++) if ($i == "teosinte_plant") c = i} NR > 1 {print $c}' "$BC1_POOLS")
+mapfile -t ROLES < <(awk -F'\t' 'NR > 1 {print $2}' "$BC1_POOLS")
+query_for() {   # pilot: one QUERY for all; full: own plant's QUERY, or ALT_ALL for a control
+  if [[ $BC1_SCOPE != full ]]; then echo "${BC1_DIR}/sets/QUERY"
+  elif [[ ${ROLES[$1]} == control ]]; then echo "${BC1_DIR}/sets/ALT_ALL"
+  else echo "${BC1_DIR}/sets/${PLANT[$1]}.QUERY"; fi
+}
 FIRST=$(( (IDX - 1) * BC1_POOLS_PER_TASK ))
 (( FIRST < ${#POOLS[@]} )) || { echo "task ${IDX}: no pools (only ${#POOLS[@]})"; exit 0; }
 mkdir -p "${BC1_DIR}/counts"
 
 one_pool() {
-  local S=$1 TMP=${BC1_DIR}/tmp/pool_${1} reads plate R1 R2 out=${BC1_DIR}/counts/${1}.txt.gz
+  local S=$1 Q=$2 TMP=${BC1_DIR}/tmp/pool_${1} reads plate R1 R2 out=${BC1_DIR}/counts/${1}.txt.gz
   [[ -s $out ]] && { echo "${S}: done already"; return 0; }
+  [[ -s ${Q}.kmc_pre ]] || { echo "${S}: missing ${Q} (bc1_2_prep)"; return 1; }
   rm -rf "$TMP"; mkdir -p "$TMP" || return 1
   if   [[ -s ${KMER_DIR}/kmc/${S}.kmc_pre ]]; then reads=${KMER_DIR}/kmc/${S}
   elif [[ -s ${KMER_DIR}/${S}.kmc_pre ]];     then reads=${KMER_DIR}/${S}
@@ -47,10 +55,10 @@ one_pool() {
   kmc_tools simple "$reads" "$Q" intersect "${TMP}/u" -ocleft || return 1
   kmc_tools transform "${TMP}/u" dump "${TMP}/u.txt" || return 1
   gzip -c "${TMP}/u.txt" > "${out}.tmp" && mv "${out}.tmp" "$out" || return 1
-  echo "${S}: $(zcat "$out" | wc -l) pilot k-mers found"
+  echo "${S}: $(zcat "$out" | wc -l) BC1 k-mers found"
   rm -rf "$TMP"
 }
 
 for (( i = FIRST; i < FIRST + BC1_POOLS_PER_TASK && i < ${#POOLS[@]}; i++ )); do
-  one_pool "${POOLS[$i]}" || echo "${POOLS[$i]}: FAILED (see ${BC1_DIR}/tmp/pool_${POOLS[$i]})"
+  one_pool "${POOLS[$i]}" "$(query_for "$i")" || echo "${POOLS[$i]}: FAILED (see ${BC1_DIR}/tmp/pool_${POOLS[$i]})"
 done

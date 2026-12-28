@@ -18,8 +18,13 @@ Outputs in <out>:
                               BC1 teosinte plant is a pilot plant and whose BC1 pool label is OK
   bc1_1_summary.tsv           sites kept at each filter, per plant
 
-Run (python env with numpy and pandas; a few minutes):
-  cd /share/maize/ntanduk/BZea_genotyping/new_model/bc1 && bash bc1_submit.sh sets
+Full run (all teosinte plants): --list_only writes pools.tsv (controls + every usable donor pool) and
+plants.txt (their teosinte plants that have BC1 site files), then one array task per plant runs with
+--plants <plant> --no_pools (k-mers only; per-plant filter counts in sets/<plant>.summary.tsv).
+
+Run (python env with numpy and pandas; a few minutes per plant):
+  cd /share/maize/ntanduk/BZea_genotyping/new_model/bc1 && bash bc1_submit.sh sets          # pilot
+  cd /share/maize/ntanduk/BZea_genotyping/new_model/bc1 && bash bc1_submit.sh sets full     # all plants
 """
 import argparse, gzip, os, sys
 import pandas as pd
@@ -91,7 +96,11 @@ def main():
     ap.add_argument("--table", required=True)
     ap.add_argument("--pools", required=True, help="D11 pools.tsv (SAMPLE, ROLE, GROUP, ...)")
     ap.add_argument("--ref", required=True, help="B73 v5 fasta with .fai")
-    ap.add_argument("--plants", required=True, help="comma-separated teosinte plants")
+    ap.add_argument("--plants", required=True, help="comma-separated teosinte plants, or 'all' (with --list_only)")
+    ap.add_argument("--list_only", action="store_true", help="full run: write the pools table and plants.txt, then stop")
+    ap.add_argument("--no_pools", action="store_true", help="full run, one plant per task: k-mers only")
+    ap.add_argument("--pools_name", default="pilot_pools.tsv", help="pools table written in --out")
+    ap.add_argument("--skip_groups", default="", help="space-separated taxa (GROUP) left out: the HMM does not run them")
     ap.add_argument("--tier", default="A")
     ap.add_argument("--flank", type=int, default=15)
     ap.add_argument("--ok_labels", default="no problem found;check")
@@ -101,25 +110,58 @@ def main():
     ok_labels = set(a.ok_labels.split(";"))
     os.makedirs(os.path.join(a.out, "sites"), exist_ok=True)
     os.makedirs(os.path.join(a.out, "sets"), exist_ok=True)
+    if not a.no_pools:
+        plants = write_pools(a, plants, ok_labels)
+    if a.list_only:
+        return
+    run_sets(a, plants)
 
-    # ---- pools to count: controls, then pilot donor pools with an OK BC1 label ----
+
+def disc_path(disc, p, c):
+    for path in (os.path.join(disc, f"{p}.chr{c}.sites.tsv.gz"), os.path.join(disc, f"{p}.{c}.sites.tsv.gz")):
+        if os.path.exists(path):
+            return path
+    return None
+
+
+def write_pools(a, plants, ok_labels):
+    """pools to count: controls, then donor pools of these plants (or all) with an OK BC1 label"""
     t = pd.read_csv(a.table, dtype=str, keep_default_na=False)
     e = t.assign(SAMPLE=t["bc2s3_lines"].str.split(",")).explode("SAMPLE")
     e = e[e["SAMPLE"].str.len() > 0]
     pools = pd.read_csv(a.pools, sep="\t", dtype=str)
-    pools = pools.rename(columns={pools.columns[0]: "SAMPLE", pools.columns[1]: "ROLE"})
+    pools = pools.rename(columns={pools.columns[0]: "SAMPLE", pools.columns[1]: "ROLE", pools.columns[2]: "GROUP"})
     ctrl = pools.loc[pools["ROLE"] == "control", ["SAMPLE"]].assign(ROLE="control", teosinte_plant="-",
                                                                     bc1_sample="-", bc1_family="-", label_check="-")
-    don = pools.loc[pools["ROLE"] == "donor", ["SAMPLE"]].merge(
-        e[["SAMPLE", "teosinte_plant", "bc1_sample", "bc1_family", "label_check"]], on="SAMPLE")
+    skip = set(a.skip_groups.split())
+    dall = pools.loc[pools["ROLE"] == "donor", ["SAMPLE", "GROUP"]]
+    n_skip = int(dall["GROUP"].isin(skip).sum())
+    dall = dall[~dall["GROUP"].isin(skip)]
+    don = dall[["SAMPLE"]].merge(e[["SAMPLE", "teosinte_plant", "bc1_sample", "bc1_family", "label_check"]], on="SAMPLE")
+    n_nobc1 = len(dall) - don["SAMPLE"].nunique()
+    if plants == ["all"]:
+        cand = sorted(don["teosinte_plant"].unique())
+        nofile = [p for p in cand if disc_path(a.disc, p, 1) is None]
+        plants = [p for p in cand if p not in nofile]
+        if nofile:
+            print(f"{len(nofile)} teosinte plants have no BC1 site files in {a.disc}; their lines are left out: {', '.join(nofile)}")
     n_all = len(don[don["teosinte_plant"].isin(plants)])
     don = don[don["teosinte_plant"].isin(plants) & don["label_check"].isin(ok_labels)].assign(ROLE="donor")
     pp = pd.concat([ctrl, don[ctrl.columns]], ignore_index=True)
-    pp.to_csv(os.path.join(a.out, "pilot_pools.tsv"), sep="\t", index=False)
-    print(f"pilot pools: {len(ctrl)} B73 controls + {len(don)} donor pools "
-          f"({n_all - len(don)} left out for their BC1 label)")
-    print(don.groupby("teosinte_plant").size().to_string())
+    pp.to_csv(os.path.join(a.out, a.pools_name), sep="\t", index=False)
+    plants = [p for p in plants if p in set(don["teosinte_plant"])]
+    with open(os.path.join(a.out, "plants.txt"), "w") as f:
+        f.write("".join(p + "\n" for p in plants))
+    print(f"pools: {len(ctrl)} B73 controls + {len(don)} donor pools of {len(plants)} teosinte plants "
+          f"({n_all - len(don)} left out for their BC1 label; {n_nobc1} donor pools have no BC1 pool; "
+          f"{n_skip} in skipped taxa {' '.join(sorted(skip)) or '-'})")
+    print(don.groupby("teosinte_plant").size().describe().to_string() if len(plants) > 10
+          else don.groupby("teosinte_plant").size().to_string())
+    print(f"WROTE: {a.out}/{a.pools_name}, {a.out}/plants.txt")
+    return plants
 
+
+def run_sets(a, plants):
     fai = read_fai(a.ref)
     summ = []
     checked = False
@@ -141,12 +183,9 @@ def main():
             sys.exit(f"ERROR: {chrom} not in {a.ref}.fai")
         seq = fetch_chrom(a.ref, fai, rn)
         for i, p in enumerate(plants):
-            path = os.path.join(a.disc, f"{p}.{chrom}.sites.tsv.gz")
-            if not os.path.exists(path):
-                path2 = os.path.join(a.disc, f"{p}.{c}.sites.tsv.gz")
-                if not os.path.exists(path2):
-                    sys.exit(f"ERROR: missing {path}")
-                path = path2
+            path = disc_path(a.disc, p, c)
+            if path is None:
+                sys.exit(f"ERROR: missing {a.disc}/{p}.{chrom}.sites.tsv.gz")
             d = read_sites(path)
             s = summ[i]
             s["sites"] += len(d)
@@ -216,9 +255,10 @@ def main():
         for k in ("alt", "ref"):
             os.replace(os.path.join(a.out, "sets", f"{p}.{k}.fa.tmp"), os.path.join(a.out, "sets", f"{p}.{k}.fa"))
     sm = pd.DataFrame(summ)
-    sm.to_csv(os.path.join(a.out, "bc1_1_summary.tsv"), sep="\t", index=False)
+    sp = os.path.join(a.out, "sets", f"{plants[0]}.summary.tsv") if a.no_pools else os.path.join(a.out, "bc1_1_summary.tsv")
+    sm.to_csv(sp, sep="\t", index=False)
     print(sm.to_string(index=False))
-    print(f"WROTE: {a.out}/sites, {a.out}/sets, {a.out}/pilot_pools.tsv, {a.out}/bc1_1_summary.tsv")
+    print(f"WROTE: {a.out}/sites, {a.out}/sets, {sp}")
 
 
 if __name__ == "__main__":

@@ -196,7 +196,7 @@ def main():
     ap.add_argument("--new_win_dir", default="", help="fix1 windows: <TAXON>/<SAMPLE>.tsv.gz")
     ap.add_argument("--new_ref_dir", default="", help="fix1 sets: B73_inf_<TAXON>.tsv.gz")
     ap.add_argument("--min_new", type=float, default=200, help="informative B73 k-mers needed in a switched window")
-    ap.add_argument("--bc1_windows", default="", help="new_model/bc1: bc1_hmm_windows.tsv.gz; adds the BC1 teosinte-allele term")
+    ap.add_argument("--bc1_windows", default="", help="new_model/bc1: bc1_hmm_windows.tsv.gz (or comma-separated per-plant files); adds the BC1 teosinte-allele term")
     ap.add_argument("--bc1_prev_dir", default="", help="earlier hmm/ npz (same pools): sets each pool's BC1 background and full rate")
     ap.add_argument("--bc1_prev_rho", type=float, default=1.5, help="rho of the earlier calls used with --bc1_prev_dir")
     ap.add_argument("--bc1_p1_default", type=float, default=0.30, help="full BC1 rate for pools with < 1000 sites in DONOR")
@@ -315,7 +315,8 @@ def main():
     if a.bc1_windows:
         import pandas as pd
         want = set(a.samples.split(","))
-        bw = pd.read_csv(a.bc1_windows, sep="\t", usecols=["SAMPLE", "chrom", "start", "n_sites", "alt_found"])
+        bw = pd.concat([pd.read_csv(f, sep="\t", usecols=["SAMPLE", "chrom", "start", "n_sites", "alt_found"])
+                        for f in a.bc1_windows.split(",")], ignore_index=True)   # one file, or one per teosinte plant
         bw = bw[bw["SAMPLE"].isin(want)]
         pos = {(c, int(s)): i for i, (c, s) in enumerate(zip(chrom, start))}   # exact HMM windows (bc1_hmm_windows.tsv.gz)
         for S_, g in bw.groupby("SAMPLE"):

@@ -56,6 +56,7 @@ def main():
     ap.add_argument("--window", type=int, default=100000)
     ap.add_argument("--noisy_sigma", type=float, default=0.15)
     ap.add_argument("--no_plots", action="store_true")
+    ap.add_argument("--rho", type=float, default=None, help="use this rho for every pool instead of the best total (optional)")
     a = ap.parse_args()
     os.makedirs(a.out_dir, exist_ok=True)
 
@@ -71,13 +72,16 @@ def main():
 
     use = [s for s in P if info[s]["role"] == "donor" and info[s]["group"] != "Zm" and info[s]["flag"] == "ok"]
     L = np.sum([P[s]["loglik"] for s in use], axis=0); j = int(np.argmax(L))
+    if a.rho is not None:
+        j = int(np.argmin(np.abs(np.asarray(rho, float) - a.rho)))
+        print(f"rho set to {rho[j]:g} (--rho); best total would be {rho[int(np.argmax(L))]:g}")
     groups = sorted({info[s]["group"] for s in use})
     with open(f"{a.out_dir}/rho_loglik.tsv", "w") as f:
         f.write("RHO\tALL\t" + "\t".join(groups) + "\n")
         per = {g: np.sum([P[s]["loglik"] for s in use if info[s]["group"] == g], axis=0) for g in groups}
         for k, r in enumerate(rho):
             f.write(f"{r:g}\t{L[k]-L.max():.1f}\t" + "\t".join(f"{per[g][k]-per[g].max():.1f}" for g in groups) + "\n")
-    print(f"rho fitted on {len(use)} donor pools (no Zm, no NOISY): best rho = {rho[j]:g}")
+    print(f"rho fitted on {len(use)} donor pools (no Zm, no NOISY): best rho = {rho[int(np.argmax(L))]:g}; used {rho[j]:g}")
     for g in groups: print(f"  {g}: best rho alone = {rho[int(np.argmax(per[g]))]:g}")
 
     summ = open(f"{a.out_dir}/pool_summary.tsv", "w")

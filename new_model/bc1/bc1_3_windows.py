@@ -17,8 +17,14 @@ Outputs in <out>:
                             and the rank of the pool's own teosinte plant among the 6 sets (1 = right plant)
   bc1_3_summary.txt         the headline numbers
 
+Full run (--plant P, one array task per teosinte plant): only P's donor pools, P's k-mers (sets/P.ALT.txt.gz,
+sets/P.REFU.txt.gz); the controls only to drop alt k-mers they carry. No donor-plant test (one set per pool).
+Per-plant outputs: windows/P.tsv.gz, hmm_windows/P.tsv.gz, by_state/P.tsv, summary/P.txt.
+--merge then joins by_state/ and summary/ into bc1_by_state.tsv and bc1_3_summary.txt.
+
 Run (python env with numpy and pandas):
-  cd /share/maize/ntanduk/BZea_genotyping/new_model/bc1 && bash bc1_submit.sh windows
+  cd /share/maize/ntanduk/BZea_genotyping/new_model/bc1 && bash bc1_submit.sh windows        # pilot
+  cd /share/maize/ntanduk/BZea_genotyping/new_model/bc1 && bash bc1_submit.sh windows full   # all plants
 """
 import argparse, gzip, os
 import numpy as np
@@ -42,22 +48,37 @@ def main():
     ap.add_argument("--plants", required=True)
     ap.add_argument("--window", type=int, default=100000)
     ap.add_argument("--hmm_windows", default="", help="step 19 B73.tsv.gz: also count each donor pool's sites on the HMM's own windows")
+    ap.add_argument("--pools_name", default="pilot_pools.tsv")
+    ap.add_argument("--plant", default="", help="full run: this teosinte plant only (per-plant outputs)")
+    ap.add_argument("--merge", action="store_true", help="full run: join the per-plant tables and summaries")
     a = ap.parse_args()
+    if a.merge:
+        return merge(a.bc1_dir)
+    one = bool(a.plant)
     hchrom = hstart = None
     if a.hmm_windows:
         hw_ = pd.read_csv(a.hmm_windows, sep="\t", usecols=["seqname", "start"])
         hchrom, hstart = hw_["seqname"].values.astype(str), hw_["start"].values.astype(np.int64)
-    plants = a.plants.split(",")
+    plants = [a.plant] if one else a.plants.split(",")
     D = a.bc1_dir
-    pools = pd.read_csv(os.path.join(D, "pilot_pools.tsv"), sep="\t", dtype=str)
+    pools = pd.read_csv(os.path.join(D, a.pools_name), sep="\t", dtype=str)
+    if one:
+        pools = pools[(pools["ROLE"] == "control") | (pools["teosinte_plant"] == a.plant)].reset_index(drop=True)
+        for sub in ("windows", "hmm_windows", "by_state", "summary"):
+            os.makedirs(os.path.join(D, sub), exist_ok=True)
+    out = (dict(win=os.path.join(D, "windows", f"{a.plant}.tsv.gz"), hmm=os.path.join(D, "hmm_windows", f"{a.plant}.tsv.gz"),
+                state=os.path.join(D, "by_state", f"{a.plant}.tsv"), summ=os.path.join(D, "summary", f"{a.plant}.txt"))
+           if one else dict(win=os.path.join(D, "bc1_pilot_windows.tsv.gz"), hmm=os.path.join(D, "bc1_hmm_windows.tsv.gz"),
+                            state=os.path.join(D, "bc1_by_state.tsv"), summ=os.path.join(D, "bc1_3_summary.txt")))
     have = {s for s in pools["SAMPLE"] if os.path.exists(os.path.join(D, "counts", f"{s}.txt.gz"))}
     miss = sorted(set(pools["SAMPLE"]) - have)
     print(f"pools with counts: {len(have)} of {len(pools)}" + (f"; missing: {', '.join(miss[:10])}" if miss else ""))
     pools = pools[pools["SAMPLE"].isin(have)].reset_index(drop=True)
     ctrl = pools.loc[pools["ROLE"] == "control", "SAMPLE"].tolist()
 
-    alt_keep = read_set(os.path.join(D, "sets", "ALT.txt.gz"))
-    refu = read_set(os.path.join(D, "sets", "REFU.txt.gz"))
+    pre = f"{a.plant}." if one else ""
+    alt_keep = read_set(os.path.join(D, "sets", f"{pre}ALT.txt.gz"))
+    refu = read_set(os.path.join(D, "sets", f"{pre}REFU.txt.gz"))
     found = {s: read_counts(os.path.join(D, "counts", f"{s}.txt.gz")) for s in pools["SAMPLE"]}
     in_ctrl = set().union(*[found[s] for s in ctrl]) if ctrl else set()
     log = []
@@ -113,9 +134,11 @@ def main():
     for _, r in pools.iterrows():
         S, role = r["SAMPLE"], r["ROLE"]
         fs = found[S]
+        if one and role == "control":                                       # full run: controls only filter
+            continue
         sets_here = plants if role == "control" else [r["teosinte_plant"]]
         # donor-plant test: every set, sites inside our teosinte tracts
-        if role == "donor":
+        if role == "donor" and len(plants) > 1:
             for p in plants:
                 d = sites[p]
                 st = site_states(S, d)
@@ -155,15 +178,14 @@ def main():
         print(f"{S}: done", flush=True)
 
     W = pd.concat(win_rows, ignore_index=True)
-    W.to_csv(os.path.join(D, "bc1_pilot_windows.tsv.gz"), sep="\t", index=False, compression="gzip")
+    W.to_csv(out["win"], sep="\t", index=False, compression="gzip")
     if hmm_rows:
-        pd.concat(hmm_rows, ignore_index=True).to_csv(os.path.join(D, "bc1_hmm_windows.tsv.gz"), sep="\t", index=False,
-                                                      compression="gzip")
-        print(f"WROTE: {D}/bc1_hmm_windows.tsv.gz (donor pools, own plant's sites, on the HMM's windows)")
+        pd.concat(hmm_rows, ignore_index=True).to_csv(out["hmm"], sep="\t", index=False, compression="gzip")
+        print(f"WROTE: {out['hmm']} (donor pools, own plant's sites, on the HMM's windows)")
     B = pd.concat(state_rows, ignore_index=True)
     B["alt_per_site"] = B["alt_found"] / B["sites"].clip(lower=1)
     B["ref_per_site"] = B["ref_found"] / B["ref_sites"].clip(lower=1)
-    B.to_csv(os.path.join(D, "bc1_by_state.tsv"), sep="\t", index=False)
+    B.to_csv(out["state"], sep="\t", index=False)
     T = pd.DataFrame(test_rows)
     if len(T):
         T["alt_per_teo_site"] = T["alt_found_teo"] / T["teo_sites"].clip(lower=1)
@@ -173,7 +195,8 @@ def main():
     tot = B.groupby("state")[["sites", "alt_found", "ref_sites", "ref_found"]].sum()
     tot["alt_per_site"] = tot["alt_found"] / tot["sites"]
     tot["ref_per_site"] = tot["ref_found"] / tot["ref_sites"].clip(lower=1)
-    log.append("\nalt k-mers found per site, all pilot pools, by our call (controls: all 6 sets):\n" + tot.to_string())
+    log.append("\nalt k-mers found per site, all pools here, by our call" + ("" if one else " (controls: every set)")
+               + ":\n" + tot.to_string())
     if len(T):
         own = T[T["plant_set"] == T["own_plant"]]
         ok = own[own["teo_sites"] >= 100]
@@ -181,8 +204,32 @@ def main():
                    f"{(ok['rank'] == 1).sum()} of {len(ok)} pools")
     txt = "\n".join(log)
     print(txt)
+    open(out["summ"], "w").write(txt + "\n")
+    print(f"WROTE: {out['win']}, {out['state']}, {out['summ']}" + ("" if one else ", bc1_donor_test.tsv"))
+
+
+def merge(D):
+    """full run: join per-plant by_state tables and summaries"""
+    import glob
+    fs = sorted(glob.glob(os.path.join(D, "by_state", "*.tsv")))
+    if not fs:
+        raise SystemExit(f"no {D}/by_state/*.tsv (bc1_3 per plant)")
+    B = pd.concat([pd.read_csv(f, sep="\t") for f in fs], ignore_index=True)
+    B.to_csv(os.path.join(D, "bc1_by_state.tsv"), sep="\t", index=False)
+    tot = B.groupby("state")[["sites", "alt_found", "ref_sites", "ref_found"]].sum()
+    tot["alt_per_site"] = tot["alt_found"] / tot["sites"]
+    tot["ref_per_site"] = tot["ref_found"] / tot["ref_sites"].clip(lower=1)
+    pools = pd.read_csv(os.path.join(D, "pools.tsv"), sep="\t", dtype=str)
+    nd = (pools["ROLE"] == "donor").sum(); nb = B.loc[B["ROLE"] == "donor", "SAMPLE"].nunique()
+    head = [f"plants: {len(fs)}; donor pools scored: {nb} of {nd}",
+            "\nalt k-mers found per site, all donor pools, by our call:\n" + tot.to_string(), "\nper plant:"]
+    lines = []
+    for f in sorted(glob.glob(os.path.join(D, "summary", "*.txt"))):
+        lines.append(open(f).read().split("\n")[0])
+    txt = "\n".join(head + lines)
+    print(txt)
     open(os.path.join(D, "bc1_3_summary.txt"), "w").write(txt + "\n")
-    print(f"WROTE: {D}/bc1_pilot_windows.tsv.gz, bc1_by_state.tsv, bc1_donor_test.tsv, bc1_3_summary.txt")
+    print(f"WROTE: {D}/bc1_by_state.tsv, {D}/bc1_3_summary.txt")
 
 
 if __name__ == "__main__":

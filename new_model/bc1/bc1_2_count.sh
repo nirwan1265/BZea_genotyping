@@ -40,7 +40,7 @@ mkdir -p "${BC1_DIR}/counts"
 one_pool() {
   local S=$1 Q=$2 TMP=${BC1_DIR}/tmp/pool_${1} reads plate R1 R2 out=${BC1_DIR}/counts/${1}.txt.gz
   [[ -s $out ]] && { echo "${S}: done already"; return 0; }
-  [[ -s ${Q}.kmc_pre ]] || { echo "${S}: missing ${Q} (bc1_2_prep)"; return 1; }
+  [[ -s ${Q}.kmc_pre ]] || { echo "${S}: no ${Q} (plant left out in bc1_2_prep); skipped"; return 0; }
   rm -rf "$TMP"; mkdir -p "$TMP" || return 1
   if   [[ -s ${KMER_DIR}/kmc/${S}.kmc_pre ]]; then reads=${KMER_DIR}/kmc/${S}
   elif [[ -s ${KMER_DIR}/${S}.kmc_pre ]];     then reads=${KMER_DIR}/${S}

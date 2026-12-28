@@ -25,6 +25,7 @@ else                                             # full: one teosinte plant per 
   (( IDX <= ${#BC1_PLANTS[@]} )) || { echo "task ${IDX}: no plant"; exit 0; }
   P=${BC1_PLANTS[$((IDX - 1))]}
   [[ -s ${BC1_DIR}/hmm_windows/${P}.tsv.gz && -s ${BC1_DIR}/summary/${P}.txt ]] && { echo "${P}: done already"; exit 0; }
+  [[ -s ${BC1_DIR}/sets/${P}.ALT.txt.gz ]] || { echo "${P}: no k-mer set (left out in bc1_2_prep); skipped"; exit 0; }
   python "${HERE}/bc1_3_windows.py" --bc1_dir "$BC1_DIR" --tracts "$TRACTS" --plants - --plant "$P" --pools_name pools.tsv \
     --window "$KMER_WINDOW" --hmm_windows "${D19}/B73.tsv.gz"
 fi

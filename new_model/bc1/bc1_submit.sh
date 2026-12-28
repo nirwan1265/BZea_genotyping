@@ -77,6 +77,8 @@ case $PART in
     fi
     NP=$(awk -F'\t' 'NR > 1 && $2 == "donor"' "$BC1_POOLS" | wc -l)
     NT=$(( (NP + BC1_HMM_POOLS_PER_TASK - 1) / BC1_HMM_POOLS_PER_TASK ))
+    NQ=$(squeue -u "$USER" -h -r 2> /dev/null | wc -l)
+    (( NQ + NT + 2 <= ${BC1_MAX_JOBS:-1000} )) || die "${NQ} of your jobs are queued and hmm needs $((NT + 2)) more (limit ${BC1_MAX_JOBS:-1000}): submit hmm once count has finished"
     JH=$(sbatch --parsable ${D} --array=1-${NT}%100 bc1_4_hmm.sh)
     JC=$(sbatch --parsable --dependency=afterok:${JH} bc1_5_compare.sh)
     if [[ $BC1_SCOPE == full ]]; then

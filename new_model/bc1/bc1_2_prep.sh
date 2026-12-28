@@ -30,7 +30,7 @@ CPUS=${SLURM_CPUS_PER_TASK:-4}
 KMC_MEM=$(( ${SLURM_MEM_PER_NODE:-24576} / 1024 - 8 )); (( KMC_MEM >= 4 )) || KMC_MEM=4
 S=${BC1_DIR}/sets
 [[ -s ${KMER_DIR}/B73.kmc_pre && -s ${KMER_DIR}/B73_uniq.kmc_pre ]] || die "missing ${KMER_DIR}/B73 or B73_uniq (step 16)"
-if [[ $BC1_SCOPE != full || ${SLURM_ARRAY_TASK_ID:-${1:-0}} == 0 ]]; then   # pilot, or ALT_ALL: needs every plant
+if [[ $BC1_SCOPE != full ]]; then
   for P in "${BC1_PLANTS[@]}"; do [[ -s ${S}/${P}.alt.fa ]] || die "missing ${S}/${P}.alt.fa (bc1_1)"; done
 fi
 
@@ -39,7 +39,9 @@ if [[ $BC1_SCOPE == full ]]; then
   if (( IDX == 0 )); then
     [[ -s ${S}/ALT_ALL.kmc_pre ]] && { echo "ALT_ALL: done already"; exit 0; }
     TMP=${BC1_DIR}/tmp/prep_all; rm -rf "$TMP"; mkdir -p "$TMP"
-    for P in "${BC1_PLANTS[@]}"; do echo "${S}/${P}.alt.fa"; done > "${TMP}/alt.list"
+    for P in "${BC1_PLANTS[@]}"; do
+      if [[ -s ${S}/${P}.alt.fa ]]; then echo "${S}/${P}.alt.fa"; else echo "left out (no k-mer list from bc1_1): ${P}" >&2; fi
+    done > "${TMP}/alt.list"
     kmc -k"$KMER_K" -m"$KMC_MEM" -t"$CPUS" -ci1 -cs65535 -fm @"${TMP}/alt.list" "${TMP}/alt" "$TMP" > "${TMP}/kmc_alt.log" 2>&1
     kmc_tools simple "${TMP}/alt" "${KMER_DIR}/B73" kmers_subtract "${S}/ALT_ALL"
     echo "ALT_ALL (all ${#BC1_PLANTS[@]} plants, not in B73 v5): $(kmc_tools info "${S}/ALT_ALL" | awk -F: '/total k-mers/{gsub(/ /,"",$2); print $2}')"
@@ -47,7 +49,8 @@ if [[ $BC1_SCOPE == full ]]; then
   fi
   (( IDX <= ${#BC1_PLANTS[@]} )) || { echo "task ${IDX}: no plant"; exit 0; }
   P=${BC1_PLANTS[$((IDX - 1))]}
-  [[ -s ${S}/${P}.alt.fa && -s ${S}/${P}.ref.fa ]] || die "missing ${S}/${P}.alt.fa or .ref.fa (bc1_1)"
+  # a plant with no usable BC1 sites (or a failed bc1_1 task) is left out: its lines keep their with_levels calls
+  [[ -s ${S}/${P}.alt.fa && -s ${S}/${P}.ref.fa ]] || { echo "${P}: no k-mer list from bc1_1; left out"; exit 0; }
   [[ -s ${S}/${P}.QUERY.kmc_pre && -s ${S}/${P}.ALT.txt.gz && -s ${S}/${P}.REFU.txt.gz ]] && { echo "${P}: done already"; exit 0; }
   TMP=${BC1_DIR}/tmp/prep_${P}; rm -rf "$TMP"; mkdir -p "$TMP"
   for K in alt ref; do

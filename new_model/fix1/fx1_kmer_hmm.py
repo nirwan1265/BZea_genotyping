@@ -382,12 +382,15 @@ def main():
         if fx is not None and kind == "assembly_scale":                 # switched windows: level and spread from our pools
             dw0 = np.where(fx["use"], fx["level"], dw0)
             if tau0 is not None: tau0 = np.where(fx["use"], fx["tau"], tau0)
-        bterm, binfo = None, {}
+        bterm, binfo, prev_par = None, {}, None
         if S in bc1:
             pf = f"{a.bc1_prev_dir}/{S}.npz"
             if os.path.exists(pf):
                 with np.load(pf, allow_pickle=True) as z:
                     jp = int(np.argmin(np.abs(z["rho_grid"] - a.bc1_prev_rho))); prev = z["states_R1"][jp].astype(int)
+                    # dose scale (par) per rho is taken from the earlier r-only run, so the BC1 term cannot move SEG vs DONOR
+                    if "par_best" in z.files and len(z["rho_grid"]) == len(rho_grid) and np.allclose(z["rho_grid"], rho_grid):
+                        prev_par = z["par_best"].astype(float)
                 x, n = bc1[S]; n = np.where(ok, n, 0); x = np.where(ok, x, 0)
                 bterm, binfo = bc1_terms(x, n, prev, lam, fs, a.bc1_p1_default)
                 print(f"{S}: BC1 term on {int((n > 0).sum())} windows, {binfo['sites']} sites | background {binfo['b']:.4f} "
@@ -405,7 +408,11 @@ def main():
         st1 = np.full((len(rho_grid), W), -1, np.int8); stR = np.full((len(rho_grid), W), -1, np.int8)
         for j, rho in enumerate(rho_grid):
             best = None
-            for par in grid:
+            pgrid = grid
+            if prev_par is not None:
+                hit = [p for p in grid if np.isclose(p, prev_par[j])]
+                if hit: pgrid = hit
+            for par in pgrid:
                 e = em_by_par[par]; tot = 0.0; posts = {}
                 for c, idx in idx_by_chr.items():
                     if len(idx) == 0: continue

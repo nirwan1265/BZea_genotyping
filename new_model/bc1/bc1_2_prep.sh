@@ -30,7 +30,9 @@ CPUS=${SLURM_CPUS_PER_TASK:-4}
 KMC_MEM=$(( ${SLURM_MEM_PER_NODE:-24576} / 1024 - 8 )); (( KMC_MEM >= 4 )) || KMC_MEM=4
 S=${BC1_DIR}/sets
 [[ -s ${KMER_DIR}/B73.kmc_pre && -s ${KMER_DIR}/B73_uniq.kmc_pre ]] || die "missing ${KMER_DIR}/B73 or B73_uniq (step 16)"
-for P in "${BC1_PLANTS[@]}"; do [[ -s ${S}/${P}.alt.fa ]] || die "missing ${S}/${P}.alt.fa (bc1_1)"; done
+if [[ $BC1_SCOPE != full || ${SLURM_ARRAY_TASK_ID:-${1:-0}} == 0 ]]; then   # pilot, or ALT_ALL: needs every plant
+  for P in "${BC1_PLANTS[@]}"; do [[ -s ${S}/${P}.alt.fa ]] || die "missing ${S}/${P}.alt.fa (bc1_1)"; done
+fi
 
 if [[ $BC1_SCOPE == full ]]; then
   IDX=${SLURM_ARRAY_TASK_ID:-${1:?usage: bash $0 <task index>}}
@@ -45,6 +47,7 @@ if [[ $BC1_SCOPE == full ]]; then
   fi
   (( IDX <= ${#BC1_PLANTS[@]} )) || { echo "task ${IDX}: no plant"; exit 0; }
   P=${BC1_PLANTS[$((IDX - 1))]}
+  [[ -s ${S}/${P}.alt.fa && -s ${S}/${P}.ref.fa ]] || die "missing ${S}/${P}.alt.fa or .ref.fa (bc1_1)"
   [[ -s ${S}/${P}.QUERY.kmc_pre && -s ${S}/${P}.ALT.txt.gz && -s ${S}/${P}.REFU.txt.gz ]] && { echo "${P}: done already"; exit 0; }
   TMP=${BC1_DIR}/tmp/prep_${P}; rm -rf "$TMP"; mkdir -p "$TMP"
   for K in alt ref; do

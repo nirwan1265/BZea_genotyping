@@ -177,6 +177,13 @@ if [[ $MODEL == fix1 ]]; then
   D20=${FIX1_DIR}/with_levels/hmm; D21=${FIX1_DIR}/with_levels/introgression; RUN_TAG=fix1
   FIX1_CHOICE_DIR=${FIX1_DIR}/choice; FIX1_LEVEL_DIR=${KMER_DIR}/new_model/levels
 fi
+# MODEL=bc1 (new_model/bc1, full run): the fix1 calls with the BC1 teosinte-allele term, for every pool that has a usable
+# BC1 pool (the others keep their fix1 calls). Steps 22-39 read these calls and write next to them.
+if [[ $MODEL == bc1 ]]; then
+  case "${SLURM_JOB_NAME:-}" in kmer_hmm|kmer_collect|kmer_famlev)
+    echo "MODEL=bc1: the calls are made by new_model/bc1/bc1_*.sh; unset MODEL to run the old steps 20-21" >&2; exit 1;; esac
+  D20=${KMER_DIR}/new_model/bc1_full/hmm_all; D21=${KMER_DIR}/new_model/bc1_full/introgression; RUN_TAG=bc1
+fi
 D20B=${KMER_DIR}/family_levels_fam${ROUND}   # family DONOR levels used in round ROUND (made by 20b)
 KMER_HMM_POOLS_PER_TASK=30          # array size = ceil(pools / this)
 KMER_PLANTS=6                       # plants per pool (SEG pools: donor copies ~ Binomial(2n, 1/2)); comma list if it varies

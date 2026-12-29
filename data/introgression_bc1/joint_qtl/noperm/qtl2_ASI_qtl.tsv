@@ -1,0 +1,10 @@
+trait	qtl	chr	pos_Mb	interval_start_Mb	interval_end_Mb	found_by	carriers	gridlmm_mlog10p	gridlmm_effect_per_copy	lod	mlog10p	lod_joint	mlog10p_joint	effect_per_copy_joint	se	lod_taxa_differ	mlog10p_taxa_differ	pve_alone	threshold_lod
+ASI	chr1:4150000	chr1	4.15	3.600001	5.6	k-mer scan (step 26)	144	6.11	0.241	5.29	6.1	5.7	6.52	0.243	0.048	0.09	0.01	0.0177	
+ASI	chr2:25850000	chr2	25.85	25.300001	29.4	k-mer scan (step 26)	218	7.18	-0.227	6.33	7.17	3.29	4.01	-0.168	0.043	0.22	0.04	0.021	
+ASI	chr2:68250000	chr2	68.25	60.900001	78.5	k-mer scan (step 26)	187	4.87	-0.2	4.11	4.86	0.59	1	-0.084	0.051	0.21	0.04	0.0136	
+ASI	chr2:191450000	chr2	191.45	178.800001	193.2	k-mer scan (step 26)	199	4.64	-0.193	3.86	4.6	1.38	1.93	-0.121	0.048	0.83	0.36	0.013	
+ASI	chr3:108350000	chr3	108.35	93.500001	135.5	k-mer scan (step 26)	146	5.27	-0.228	4.47	5.25	4.78	5.57	-0.23	0.049	1.2	0.62	0.0149	
+ASI	chr4:66950000	chr4	66.95	65.000001	71.3	k-mer scan (step 26)	95	6.88	-0.346	6.03	6.86	4.8	5.59	-0.302	0.064	0.42	0.13	0.0203	
+ASI	chr4:206250000	chr4	206.25	202.300001	229.1	k-mer scan (step 26)	143	5.23	-0.228	4.46	5.23	3.83	4.58	-0.206	0.049	0.94	0.44	0.015	
+ASI	chr5:217850000	chr5	217.85	217.400001	219.2	k-mer scan (step 26)	106	9.35	0.355	8.43	9.33	8.24	9.14	0.343	0.056	4.46	3.4	0.0286	
+ASI	chr7:167150000	chr7	167.15	165.200001	169	k-mer scan (step 26)	158	12.81	-0.357	11.75	12.72	12.76	13.75	-0.36	0.047	0.45	0.14	0.0401	

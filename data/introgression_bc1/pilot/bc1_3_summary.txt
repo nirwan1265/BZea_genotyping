@@ -1,0 +1,16 @@
+Zd.0030_P2: 200453 sites; 17911 alt k-mers in B73 v5; 2860 seen in B73 controls; 179682 kept (168617 with a single-copy B73 k-mer)
+Zh.0030_P4: 417478 sites; 34050 alt k-mers in B73 v5; 7710 seen in B73 controls; 375718 kept (348737 with a single-copy B73 k-mer)
+Zl.0020_P3: 280388 sites; 26238 alt k-mers in B73 v5; 4975 seen in B73 controls; 249175 kept (230021 with a single-copy B73 k-mer)
+Zx.0580_P2: 399980 sites; 27433 alt k-mers in B73 v5; 7130 seen in B73 controls; 365417 kept (343308 with a single-copy B73 k-mer)
+Zv.0300_P1: 7019 sites; 1277 alt k-mers in B73 v5; 387 seen in B73 controls; 5355 kept (4288 with a single-copy B73 k-mer)
+Zv.0470_P2: 193998 sites; 18669 alt k-mers in B73 v5; 3802 seen in B73 controls; 171527 kept (159269 with a single-copy B73 k-mer)
+
+alt k-mers found per site, all pilot pools, by our call (controls: all 6 sets):
+            sites  alt_found  ref_sites  ref_found  alt_per_site  ref_per_site
+state                                                                         
+B73      44477528     412785   41469105   18142046      0.009281      0.437483
+DONOR     2964770     923542    2782036     117566      0.311505      0.042259
+SEG       3368781     650000    3154551     872868      0.192948      0.276701
+control  13468740          0   12542400    5260842      0.000000      0.419445
+
+donor-plant test (pools with >= 100 sites in our teosinte tracts): own plant ranks first in 192 of 194 pools

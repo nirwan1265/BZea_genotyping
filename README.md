@@ -13,6 +13,7 @@ This repository goes from raw paired-end reads of **pooled, low-coverage (~0.8×
 
 - **Donor DNA:** the lines carry 8.0% donor alleles instead of the 12.5% expected; the whole shortfall is in DONOR (homozygous teosinte: 4.93% of the genome vs 9.38% expected), while SEG is as expected (6.24% vs 6.25%). Why: [2.8.1](#281-why-is-there-less-donor-dna-than-expected).
 - **Validation:** targeted sequencing of 83 plots agrees with our calls where it can classify a tract (≥ 1 Mb; three bad samples left out): 96.6% of B73, 95.2% of DONOR and 85.8% of SEG tracts, in every taxon. See [2.9.1](#291-independent-check-targeted-sequencing-of-83-plots).
+- **BC1 teosinte alleles:** k-mers carrying each line's own teosinte alleles (from SNP sites in its BC1 pool) added to the HMM add about 6.8 Gb of low-copy SEG; against targeted sequencing and in the QTL scans the calls are as good as before and as the combined SNP + k-mer set. See [2.14](#214-a-second-signal-teosinte-alleles-from-the-bc1-pools).
 - **Packages:** the introgression caller is the Python package [kintro](kintro), and the QTL mapping (Section 3) is the R package [kintroQTL](kintroQTL). Both give the same results as the scripts in `final_script/`.
 - **QTL:** 81 QTL hold in the joint model across 12 traits; 72 of them are also found by a stepwise mixed model. Overview table and every trait: [3.6](#36-results).
 
@@ -22,7 +23,7 @@ This repository goes from raw paired-end reads of **pooled, low-coverage (~0.8×
 - [The BZea population](#bzea-breeding-scheme): breeding scheme and expected genotype proportions in plants and pools
 - [Overview](#overview) of the pipeline and the [software](#software-and-packages)
 - [Section 1 — Pre-processing](#section-1--pre-processing): demultiplexing, trimming, alignment
-- [Section 2 — Introgression calling](#section-2--introgression-calling): the k-mer HMM ([2.4](#24-how-it-works)–[2.6](#26-the-hmm-in-detail)), [results](#28-results), [validation](#29-validation), [population structure](#210-population-structure-from-k-mers-step-32), [limitations](#213-limitations-and-future-work)
+- [Section 2 — Introgression calling](#section-2--introgression-calling): the k-mer HMM ([2.4](#24-how-it-works)–[2.6](#26-the-hmm-in-detail)), [results](#28-results), [validation](#29-validation), [population structure](#210-population-structure-from-k-mers-step-32), [limitations](#213-limitations-and-future-work), [BC1 teosinte alleles](#214-a-second-signal-teosinte-alleles-from-the-bc1-pools)
 - [Section 3 — k-mer ancestry GWAS and joint QTL mapping](#section-3--k-mer-ancestry-gwas-and-joint-qtl-mapping): [methods](#33-analysis-1-k-mer-ancestry-gwas), [how to run](#35-how-to-run), [results](#36-results) for [DTS](#361-days-to-silking-dts) · [DTA](#362-days-to-anthesis-dta) · [ASI](#363-anthesissilking-interval-asi) · [NBR](#364-nodes-with-brace-roots-nbr) · [SPAD](#365-leaf-greenness-after-silking-spad-2023-only) · [PH](#366-plant-height-ph) · [EH](#367-ear-height-eh) · [EN](#368-ear-number-en-number-of-nodes-with-ears) · [Prolif](#369-prolificacy-prolif-most-ears-on-one-node) · [SL](#3610-sheath-length-sl-2023-only) · [BL](#3611-blade-length-bl-2023-only) · [BW](#3612-blade-width-bw-2023-only) · [shared regions](#3613-regions-shared-between-traits) · [*mexicana* races](#3614-mexicana-split-by-race-subtaxon) · [other traits](#3615-other-traits)
 - [Section 4 — References](#section-4--references)
 
@@ -74,6 +75,7 @@ This repository goes from raw paired-end reads of **pooled, low-coverage (~0.8×
   - [2.11 Noisy pools and resequencing](#211-noisy-pools-and-resequencing)
   - [2.12 Interactive figures (step 23)](#212-interactive-figures-step-23)
   - [2.13 Limitations and future work](#213-limitations-and-future-work)
+  - [2.14 A second signal: teosinte alleles from the BC1 pools](#214-a-second-signal-teosinte-alleles-from-the-bc1-pools)
 - **[Section 3 — k-mer ancestry GWAS and joint QTL mapping](#section-3--k-mer-ancestry-gwas-and-joint-qtl-mapping)**
   - [3.1 Combining a k-mer ancestry GWAS with joint QTL mapping](#31-combining-a-k-mer-ancestry-gwas-with-joint-qtl-mapping)
   - [3.2 Phenotypes](#32-phenotypes)
@@ -1237,15 +1239,75 @@ The table gives the result as a percentage: for example, 31.8% means that for a 
    - **DONOR regions:** mostly teosinte reads.
    - **SEG regions:** a mix of both, because the pool holds both B73 and teosinte chromosomes.
    - **Short tracts:** if real, they should show teosinte reads like longer tracts of the same state; if noise, they look like the B73 around them.
-2. **BC1 ancestors.** Every real tract in a pool must lie inside a teosinte region of the BC1 plant it descends from. This needs the link between each pool and its sequenced BC1 plant.
+2. **BC1 ancestors.** Every real tract in a pool must lie inside a teosinte region of the BC1 plant it descends from. This needs the link between each pool and its sequenced BC1 plant. *Done in part:* each pool's own BC1 teosinte alleles are now a second signal in the HMM ([2.14](#214-a-second-signal-teosinte-alleles-from-the-bc1-pools)).
 3. **Gold standard: KASP markers on single plants.** A few markers inside short tracts and inside SEG tracts, genotyped on single plants from the same plots:
    - **Short tract:** real if plants carry the teosinte allele there.
    - **SEG tract:** plants should be AA, AB and BB in about 1:2:1.
    - **DONOR tract:** all plants BB.
    - **B73 region:** all plants AA.
 4. **Donor plants.** If seed or tissue of the donor parents (or of the same accessions) can be found, 10–20x short-read sequencing gives their own d_w directly, and their own informative k-mers. No assembly is needed.
-5. **Teosinte-side k-mers.** Counting k-mers present in the teosinte but missing from B73 (placed on B73 by alignment) would add signal on the DONOR side, where the model only sees B73 k-mers going missing; this could help where contrast is still low (e.g. *parviglumis* chr3).
+5. **Teosinte-side k-mers.** Counting k-mers present in the teosinte but missing from B73 (placed on B73 by alignment) would add signal on the DONOR side, where the model only sees B73 k-mers going missing; this could help where contrast is still low (e.g. *parviglumis* chr3). *Done with BC1 sites:* [2.14](#214-a-second-signal-teosinte-alleles-from-the-bc1-pools); the term says B73 or teosinte, not the dose, so it does not raise the DONOR/SEG contrast.
 6. **Noisy plates.** Resequence PN11, PN13 and PN15.
+
+### 2.14 A second signal: teosinte alleles from the BC1 pools
+
+**Why.** The HMM sees only B73 k-mers going missing. Where a pool has 2 or 3 teosinte copies out of 12, few B73 k-mers go missing, and the window can be called B73. ZEAL's SNP calls (from the same reads) call many of these stretches het. The BC1 pools hold the missing piece: each is 6 BC1 plants from one F1 plant, so it carries that F1 plant's teosinte alleles. A k-mer with the teosinte base at a BC1 SNP site, found in a line's reads, is direct evidence of teosinte.
+
+**What is counted** (`new_model/bc1/`, steps `bc1_1` to `bc1_6`):
+1. **Sites.** For each teosinte plant, the SNP sites found in its BC1 pools by ZEAL's discovery step: tier A, no flags, no other site within 15 bp.
+2. **K-mers.** At each site, the 31-mer of B73 v5 with the teosinte base in the middle. Dropped: k-mers present anywhere in B73 v5, and k-mers seen in any of the 10 B73 control pools.
+3. **Counts.** Each line is counted only against its own teosinte plant's k-mers (KMC). Per HMM window: sites, and how many of their teosinte k-mers are found.
+4. **Lines used.** Lines whose own F1 plant has a BC1 pool, labelled "no problem found" or "check". Left out: 187 lines with no BC1 pool, 36 from BC1 pools marked "label doubtful" or "mixed DNA", the 29 Zm lines (no HMM), and 4 lines of Zx.0520_P4 (no usable sites). These keep their fix1 calls.
+
+**How it enters the HMM** (`new_model/fix1/fx1_kmer_hmm.py`, option `--bc1_windows`; without it the HMM is unchanged). The count in each window is a second emission next to the B73 score r: a beta-binomial with each pool's background rate (fitted on its B73 windows), its full rate (its DONOR windows) and its overdispersion. The term only says **B73 or teosinte**: SEG and DONOR get the same value (the best fit over all doses), so the dose, SEG vs DONOR, comes from r alone, as before. Each pool also keeps the dose scale chosen in the fix1 run, and ρ stays at 1.5.
+
+<details><summary>How we got there (pilot runs)</summary>
+
+The term was tested on 6 teosinte plants (194 pools, 10 B73 controls) before the full run. The first versions let the count set the dose too, and each moved hundreds of Mb between SEG and DONOR that the B73 k-mers did not support: 402 Mb SEG → DONOR with counts on the wrong windows (the HMM windows are not on a 100-kb grid), 366 Mb with DONOR at the full rate, 566 Mb DONOR → SEG when SEG was given the best of several doses and DONOR only one. Giving SEG and DONOR the same value fixed the dose inside each window, but a pool's dose scale (chosen by best total fit) could still shift, moving 141 Mb in 5 pools; keeping the fix1 scale fixed that (5.6 Mb left). Pilot outputs: `data/introgression_bc1/pilot/`.
+
+</details>
+
+**Does the signal work? (pilot)** Teosinte k-mers were found at 0.9% of sites where we and ZEAL both call B73, 18% where both call segregating and 29% where both call homozygous teosinte (pool medians). In 191 of 194 pools the line's own teosinte plant fits best of the 6; the exception, PN7_SID637, fits Zd.0030_P2, and ZEAL already leaves it out.
+
+![BC1 teosinte k-mers in the pilot pools](figures/bc1/bc1_pilot_signal.png)
+
+**Full run: what changed** (93 plants, 1,158 pools; `data/introgression_bc1/run/bc1_5_summary.txt`). Teosinte k-mers are found at 1.1% of sites in B73 windows, 21% in SEG and 33% in DONOR; B73 k-mers at 0.43, 0.28 and 0.05. The calls change as follows (B73 k-mer rate: pool medians 0.46 in B73 windows, 0.30 in SEG, 0.055 in DONOR):
+
+| Change | Mb | Pools | Teosinte k-mers found | B73 k-mers found | ZEAL's call | Reading |
+|---|---|---|---|---|---|---|
+| B73 → SEG | 6,845 | 999 | 13.3% | 0.38 | het 65%, B73 18% | real, a few copies |
+| SEG → B73 | 77 | 249 | 0.1% | 0.36 | B73 76% | correct |
+| DONOR → SEG | 208 | 247 | 30% | 0.11 | hom 79% | mostly wrong (0.17% of DONOR) |
+| B73 → DONOR | 260 | 574 | 24% | 0.22 | hom 63% | teosinte, dose unclear (DONOR-block edges) |
+| SEG → DONOR | 7.5 | 9 | 19% | 0.21 | het 51% | small |
+
+So about 6.8 Gb of low-copy SEG is added, about 6 Mb per pool, spread over most pools. ρ stays at 1.5.
+
+**Against targeted sequencing.** The four call sets were scored against the same targeted-sequencing reads ([2.9.1](#291-independent-check-targeted-sequencing-of-83-plots); real SNPs only), in 2-Mb bins: AA (no teosinte), AB (intermediate) or BB (homozygous teosinte), as in 2.9.1. 54 plots are in all four sets (three bad samples left out): 4,950 bins, 3,895 AA, 593 AB, 462 BB (`checks/targseq_compare.tsv`).
+
+| Call set | Correct | AB called SEG | AB called B73 | BB called DONOR | BB called B73 | DONOR calls that are BB |
+|---|---|---|---|---|---|---|
+| k-mer (fix1) | 94.0% | 83.1% | 13.2% | 93.1% | 1.3% | 89.0% |
+| **k-mer + BC1** | **94.0%** | **84.1%** | **12.1%** | **93.3%** | **0.6%** | **89.2%** |
+| ZEAL combined (SNP + k-mer) | 94.0% | 84.8% | 11.5% | 93.7% | 0.4% | 89.5% |
+| ZEAL SNP only | 93.7% | 80.1% | 13.0% | 95.2% | 0.4% | 85.3% |
+
+The four agree almost everywhere. The BC1 calls differ from fix1 in 14 bins (9 closer to the reads, 5 further) and from the combined set in 25. Against SNP only, the k-mer calls find more of the AB bins and their DONOR calls are more often BB; SNP only finds slightly more of the BB bins. Most of the new SEG lies where the targeted panel cannot classify, so this check sees only a few of the changed bins.
+
+**QTL.** The same scans (steps 25–29, fixed effect TAXON; `new_model/bc1/bc1_7_qtl.sh`) on the BC1 calls: 79 QTL hold in the joint model (fix1: 81), 27 with LOD ≥ 6 (fix1: 26). 72 are found with both call sets, at the same place (median shift 0 Mb; 7 move by more than 2 Mb), with LOD 0.13 higher on average. The 15 found with only one set are all weak (joint LOD 1.5–4.8). The largest change: DTA chr10 rises from LOD 3.7 to 8.1. Per-QTL list: `checks/qtl_compare_fix1.tsv`.
+
+**What it means.** One HMM with both signals gives calls as accurate as the earlier calls and as the combined SNP + k-mer set, with no rules for merging two call sets. The lines are genotyped only by k-mer counting; the teosinte k-mers come from SNP sites found in the BC1 pools. The main results in this README still use the fix1 calls (`data/introgression_fix1/`).
+
+**Files** (`data/introgression_bc1/`): calls `tracts_all.tsv.gz`, `pool_summary.tsv`, `rho_loglik.tsv`; run summaries and per-pool changes in `run/`; pilot in `pilot/`; QTL in `joint_qtl/noperm/`, `assoc_gridlmm_spats/`; checks (targeted sequencing, QTL comparison, families and years) in `checks/`. Not in the repository: the per-plant window counts (`windows/`, about 90 MB), on Hazel in `/share/maize/ntanduk/kmer/new_model/bc1_full/`.
+
+**How to run** (cluster, from `new_model/bc1/`; each step waits for the one before):
+```bash
+bash bc1_submit.sh sets full      # python env: pools + plant list, then k-mer lists per plant
+bash bc1_submit.sh count full     # kmer_env: KMC sets per plant, then every pool
+bash bc1_submit.sh windows full   # python env: counts per window, per plant
+bash bc1_submit.sh hmm full       # python env: HMM with the BC1 term, comparison, calls for all pools (after count has finished: job limit)
+bash bc1_7_qtl.sh                 # GWAS env: QTL scans (25-29); then 'bash bc1_7_qtl.sh families' (step 39)
+```
 
 ---
 

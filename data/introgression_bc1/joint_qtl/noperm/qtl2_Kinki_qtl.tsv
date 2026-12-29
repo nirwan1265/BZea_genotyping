@@ -1,0 +1,8 @@
+trait	qtl	chr	pos_Mb	interval_start_Mb	interval_end_Mb	found_by	carriers	gridlmm_mlog10p	gridlmm_effect_per_copy	lod	mlog10p	lod_joint	mlog10p_joint	effect_per_copy_joint	se	lod_taxa_differ	mlog10p_taxa_differ	pve_alone	threshold_lod
+Kinki	chr2:30050000	chr2	30.05	27.300001	30.2	k-mer scan (step 26)	193	11.44	0.177	10.48	11.43	9.07	9.99	0.164	0.025	0.65	0.25	0.0399	
+Kinki	chr2:188050000	chr2	188.05	182.200001	191.4	k-mer scan (step 26)	171	4.44	0.116	3.69	4.43	0.08	0.26	0.022	0.037	0.47	0.15	0.0144	
+Kinki	chr2:202150000	chr2	202.15	200.000001	205	k-mer scan (step 26)	178	4.9	0.116	4.11	4.87	1.61	2.19	0.094	0.035	0.1	0.01	0.0159	
+Kinki	chr3:158350000	chr3	158.35	152.700001	162.8	k-mer scan (step 26)	156	4.86	-0.123	4.07	4.82	4.76	5.54	-0.13	0.028	1.11	0.56	0.0153	
+Kinki	chr5:221650000	chr5	221.65	220.900001	223.6	k-mer scan (step 26)	106	5.65	-0.154	4.84	5.63	4.95	5.74	-0.154	0.032	0.33	0.08	0.0181	
+Kinki	chr7:42350000	chr7	42.35	39.600001	91.3	k-mer scan (step 26)	117	4.64	0.139	3.9	4.64	0.48	0.87	0.093	0.062	1.05	0.52	0.0149	
+Kinki	chr7:107950000	chr7	107.95	102.500001	111.4	k-mer scan (step 26)	109	4.37	0.133	3.64	4.37	0.14	0.37	0.049	0.062	1.48	0.84	0.0138	

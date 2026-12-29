@@ -1,0 +1,9 @@
+trait	qtl	chr	pos_Mb	interval_start_Mb	interval_end_Mb	found_by	carriers	gridlmm_mlog10p	gridlmm_effect_per_copy	lod	mlog10p	lod_joint	mlog10p_joint	effect_per_copy_joint	se	lod_taxa_differ	mlog10p_taxa_differ	pve_alone	threshold_lod
+StPi	chr1:85650000	chr1	85.65	79.100001	88.9	k-mer scan (step 26)	109	8.34	0.037	7.45	8.33	3.69	4.43	0.03	0.007	5.49	4.35	0.0237	
+StPi	chr1:187750000	chr1	187.75	178.800001	191.8	k-mer scan (step 26)	132	4.93	0.027	4.17	4.93	0.79	1.24	0.013	0.007	2.08	1.32	0.0134	
+StPi	chr2:18650000	chr2	18.65	17.700001	19.1	k-mer scan (step 26)	206	11.62	0.034	10.65	11.61	8.11	9	0.029	0.005	1.59	0.92	0.0345	
+StPi	chr2:167850000	chr2	167.85	63.25	180.35	conditional scan	186	8.58	0.03	7.7	8.58	5.63	6.45	0.025	0.005	1.76	1.05	0.0253	
+StPi	chr4:211250000	chr4	211.25	192.600001	215.2	k-mer scan (step 26)	143	4.77	0.024	4.01	4.77	0.34	0.67	0.011	0.009	1.61	0.94	0.0128	
+StPi	chr4:227850000	chr4	227.85	222.100001	229.2	k-mer scan (step 26)	124	4.82	0.026	4.05	4.81	0.02	0.12	0.003	0.011	0.48	0.16	0.0129	
+StPi	chr4:240650000	chr4	240.65	240.100001	241.9	k-mer scan (step 26)	139	5.65	0.026	4.86	5.65	1.19	1.72	0.018	0.008	0.68	0.27	0.0156	
+StPi	chr9:35150000	chr9	35.15	33.600001	35.7	k-mer scan (step 26)	197	4.93	0.022	4.17	4.93	4.36	5.13	0.022	0.005	1.39	0.77	0.013	

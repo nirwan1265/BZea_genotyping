@@ -1,0 +1,7 @@
+trait	qtl	chr	pos_Mb	interval_start_Mb	interval_end_Mb	found_by	carriers	gridlmm_mlog10p	gridlmm_effect_per_copy	lod	mlog10p	lod_joint	mlog10p_joint	effect_per_copy_joint	se	lod_taxa_differ	mlog10p_taxa_differ	pve_alone	threshold_lod
+DTA	chr1:65750000	chr1	65.75	55.600001	70.5	k-mer scan (step 26)	129	4.95	0.646	4.17	4.93	0.51	0.9	0.326	0.213	12.81	11.33	0.0129	
+DTA	chr1:84450000	chr1	84.45	73.800001	85.9	k-mer scan (step 26)	109	5.17	0.706	4.39	5.16	0.84	1.31	0.445	0.227	18.91	17.26	0.0137	
+DTA	chr5:221650000	chr5	221.65	221.600001	222.3	k-mer scan (step 26)	118	5.45	0.674	4.66	5.45	4.39	5.16	0.648	0.144	12.55	11.07	0.0143	
+DTA	chr9:1550000	chr9	1.55	0.900001	2.1	k-mer scan (step 26)	184	5.84	-0.595	5.03	5.83	0.92	1.41	-0.351	0.171	0.87	0.39	0.0154	
+DTA	chr9:10950000	chr9	10.95	6.400001	13.2	k-mer scan (step 26)	209	5.87	-0.572	5.07	5.87	0.93	1.41	-0.338	0.164	0.98	0.46	0.0155	
+DTA	chr10:101350000	chr10	101.35	92.900001	106	k-mer scan (step 26)	123	9.4	0.927	8.49	9.39	8.1	9	0.897	0.146	2.79	1.92	0.0264	

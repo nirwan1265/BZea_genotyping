@@ -1,0 +1,14 @@
+pools compared: 1158 (rho 1.5)
+Mb of calls, old -> new (all pools compared):
+  B73->B73 2156955.5  B73->SEG    6845.2  B73->DONOR     260.3
+  SEG->B73      76.6  SEG->SEG  153779.9  SEG->DONOR       7.5
+  DONOR->B73       7.5  DONOR->SEG     208.3  DONOR->DONOR  120321.0
+changed B73->DONOR: 2603 windows, teosinte k-mers found 0.2443 of sites
+changed B73->SEG: 68452 windows, teosinte k-mers found 0.1326 of sites
+changed DONOR->B73: 75 windows, teosinte k-mers found 0.0000 of sites
+changed DONOR->SEG: 2083 windows, teosinte k-mers found 0.3028 of sites
+changed SEG->B73: 766 windows, teosinte k-mers found 0.0014 of sites
+changed SEG->DONOR: 75 windows, teosinte k-mers found 0.1910 of sites
+per pool, Mb B73->SEG: median 1.5, max 135.3; SEG->B73: median 0.0, max 2.6
+BC1 parameters, median over pools: background 0.0136, full rate 0.300, haplotype share 1.11, overdispersion 0.0550
+best rho over these pools: old 1.5, new 1.5

@@ -1,0 +1,7 @@
+trait	qtl	chr	pos_Mb	interval_start_Mb	interval_end_Mb	found_by	carriers	gridlmm_mlog10p	gridlmm_effect_per_copy	lod	mlog10p	lod_joint	mlog10p_joint	effect_per_copy_joint	se	lod_taxa_differ	mlog10p_taxa_differ	pve_alone	threshold_lod
+NBR	chr1:12150000	chr1	12.15	7.800001	13	k-mer scan (step 26)	127	4.16	-0.11	3.44	4.16	1.24	1.78	-0.071	0.03	1.94	1.21	0.0116	
+NBR	chr1:24550000	chr1	24.55	22.600001	25.6	k-mer scan (step 26)	120	4.31	-0.112	3.58	4.31	1.47	2.03	-0.077	0.03	2.17	1.39	0.0119	
+NBR	chr1:219850000	chr1	219.85	215.300001	222.5	k-mer scan (step 26)	130	4.43	-0.117	3.69	4.42	0.52	0.92	-0.055	0.036	3.23	2.3	0.0124	
+NBR	chr1:261150000	chr1	261.15	259.300001	264.4	k-mer scan (step 26)	144	5.4	-0.127	4.62	5.4	1.55	2.13	-0.092	0.035	2.32	1.52	0.0155	
+NBR	chr8:126250000	chr8	126.25	125.400001	127.6	k-mer scan (step 26)	138	4.06	0.111	3.34	4.06	3.46	4.19	0.112	0.028	1.82	1.1	0.0108	
+NBR	chr10:98250000	chr10	98.25	95.400001	99.6	k-mer scan (step 26)	117	9.52	0.182	8.61	9.51	8.82	9.73	0.182	0.028	3.69	2.72	0.0291	

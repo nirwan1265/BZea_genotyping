@@ -33,6 +33,12 @@ with gzip.open(a.paf, "rt") as f:
         rows.append([x[0], int(x[1]), int(x[2]), int(x[3]), x[4], x[5], int(x[6]), int(x[7]), int(x[8]),
                      int(x[9]), int(x[10]), int(x[11])])
 P = pd.DataFrame(rows, columns=cols)
+# pieces from ba_1 are named <contig>__<offset>: back to contig coordinates
+if P["q"].str.contains("__").any():
+    sp = P["q"].str.rsplit("__", n=1, expand=True)
+    off = sp[1].astype(int)
+    P["q"] = sp[0]; P["qs"] += off; P["qe"] += off
+P["qlen"] = P.groupby("q")["qe"].transform("max")
 if P.empty:
     sys.exit(f"ERROR: no alignments with MAPQ >= {a.mapq} in {a.paf}")
 print(f"alignments kept: {len(P)}; assembly bases aligned: {(P.qe - P.qs).sum() / 1e9:.2f} Gb")

@@ -10,7 +10,7 @@
 ##SBATCH --partition=compute   # uncomment and set if your account needs a partition
 # =============================================================================
 # bc1_all / 1 — one array task per teosinte assembly (DONOR_ASSEMBLIES in final_script/config.sh, 8 tasks):
-#   a. minimap2 -x asm20 of the assembly to B73 v5 (primary alignments, MAPQ >= BA_MAPQ) -> asm/<NAME>.paf.gz
+#   a. minimap2 -x asm20 of the assembly, cut in BA_PIECE pieces, to B73 v5 (primary alignments, MAPQ >= BA_MAPQ) -> asm/<NAME>.paf.gz
 #   b. (ba_1b_lift.sh, python env) each BA_BIN bin of the assembly -> B73 chromosome and HMM window
 #   c. bowtie2 index of the assembly (asm/<NAME>.bt2/), for placing the BC1 k-mers (ba_3)
 #   d. KMC sets of the assembly: k-mers seen once (asm/<NAME>.uniq) and more than once (asm/<NAME>.rep)
@@ -31,7 +31,12 @@ IFS=: read -r NAME TAXON FA <<< "${DONOR_ASSEMBLIES[$((IDX - 1))]}"
 A=${BA_DIR}/asm; TMP=${BA_DIR}/tmp/asm_${NAME}; mkdir -p "$A" "$TMP"
 echo "${NAME} (${TAXON}): ${FA}"
 if [[ ! -s ${A}/${NAME}.paf.gz ]]; then
-  minimap2 -x asm20 -t "$CPUS" --secondary=no "$REF" "$FA" 2> "${TMP}/minimap2.log" | gzip -c > "${A}/${NAME}.paf.gz.tmp"
+  # the assemblies are chromosome-scale: whole chromosomes as queries ran out of memory, so map BA_PIECE-bp pieces
+  # (named <contig>__<offset>; ba_lift.py adds the offset back)
+  awk -v L="$BA_PIECE" 'function out() { for (i = 0; i < length(s); i += L) print ">" n "__" i "\n" substr(s, i + 1, L) }
+    /^>/ { if (n != "") out(); n = substr($1, 2); s = ""; next } { s = s $0 } END { if (n != "") out() }' "$FA" > "${TMP}/pieces.fa"
+  minimap2 -x asm20 -t "$CPUS" --secondary=no "$REF" "${TMP}/pieces.fa" 2> "${TMP}/minimap2.log" | gzip -c > "${A}/${NAME}.paf.gz.tmp"
+  rm -f "${TMP}/pieces.fa"
   mv "${A}/${NAME}.paf.gz.tmp" "${A}/${NAME}.paf.gz"
 fi
 if [[ ! -s ${A}/${NAME}.bt2/done ]]; then

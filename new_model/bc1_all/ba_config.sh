@@ -10,6 +10,7 @@ BA_CRAM_REF=${BA_CRAM_REF:-/rsstu/users/r/rrellan/BZea/ZEAL/reference/Zm-B73-REF
 BA_MIN_COUNT=2            # a BC1 k-mer must be seen this often in its pool
 BA_MAPQ=30                # minimap2 alignments of an assembly to B73 v5 kept from this MAPQ
 BA_BIN=10000              # assembly positions are put on B73 in bins of this size
+BA_PIECE=100000           # assemblies are cut in pieces of this size before minimap2 (memory)
 BA_POOLS=${BA_DIR}/pools.tsv   # SAMPLE ROLE teosinte_plant(= the line's BC1 pool) plant bc1_family label_check
 taxon_assemblies() {      # NAME:FASTA of the assemblies of a taxon (Zd, Zh, Zl, Zv, Zx), from DONOR_ASSEMBLIES
   local t=$1 a

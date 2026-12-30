@@ -1298,7 +1298,38 @@ The four agree almost everywhere. The BC1 calls differ from fix1 in 14 bins (9 c
 
 **What it means.** One HMM with both signals gives calls as accurate as the earlier calls and as the combined SNP + k-mer set, with no rules for merging two call sets. The lines are genotyped only by k-mer counting; the teosinte k-mers come from SNP sites found in the BC1 pools. The main results in this README still use the fix1 calls (`data/introgression_fix1/`).
 
-**Files** (`data/introgression_bc1/`): calls `tracts_all.tsv.gz`, `pool_summary.tsv`, `rho_loglik.tsv`; run summaries and per-pool changes in `run/`; pilot in `pilot/`; QTL in `joint_qtl/noperm/`, `assoc_gridlmm_spats/`; checks (targeted sequencing, QTL comparison, families and years) in `checks/`. Not in the repository: the per-plant window counts (`windows/`, about 90 MB), on Hazel in `/share/maize/ntanduk/kmer/new_model/bc1_full/`.
+**Second pilot: all BC1 k-mers, placed through the teosinte assemblies** (`new_model/bc1_all/`). The k-mers above come only from SNP sites (about 1–15 per window) and can only say B73 or teosinte. This pilot asked whether *all* the teosinte k-mers in the BC1 reads, including sequence that B73 lacks, are enough to measure the dose (SEG vs DONOR) better than the B73 k-mer score the HMM uses (R).
+
+*What was done*, for 6 teosinte plants with targeted-sequencing plots (*mexicana* Zx.0540_P3 and Zx.0550_P4, *diploperennis* Zd.0010_P3, *huehuetenangensis* Zh.0030_P4, *luxurians* Zl.0020_P3, *parviglumis* Zv.0220_P3; 26 BC1 pools, 191 lines, 12 targeted plots after filtering):
+1. **BC1 k-mers.** Every read of each BC1 pool (ZEAL's CRAMs, mapped or not) counted with KMC; k-mers seen at least twice kept; those in B73 v5 or in the 10 B73 control pools removed. 0.74–1.51 billion k-mers per pool, 136–667 million left.
+2. **Assemblies on B73.** Each PanAnd assembly of the five taxa (8 in all) aligned to B73 v5 with minimap2 (`-x asm20`, cut in 100-kb pieces, MAPQ ≥ 30), and every 10-kb bin of the assembly given a B73 position and HMM window.
+3. **Placing.** A plant's BC1 k-mers kept only if found exactly once in an assembly of its taxon; mapped there exactly (bowtie2, no mismatches); given the B73 window of their assembly bin; dropped if two assemblies put them in different windows.
+4. **Counting.** Each line counted against the placed k-mers of its own F1 plant's BC1 pool, per HMM window.
+
+| Plant | BC1 k-mers (not in B73 or controls) | Found once in an assembly | Only repeated | In no assembly | Placed | Placed per window (median) |
+|---|---|---|---|---|---|---|
+| Zd.0010_P3 | 1.28 bn | 276 M | 64 M | 943 M | 162 M | 2,047 |
+| Zh.0030_P4 | 1.23 bn | 290 M | 33 M | 909 M | 194 M | 3,996 |
+| Zl.0020_P3 | 1.02 bn | 287 M | 62 M | 674 M | 156 M | 2,418 |
+| Zv.0220_P3 | 0.80 bn | 124 M | 16 M | 664 M | 84 M | 986 |
+| Zx.0540_P3 | 0.84 bn | 138 M | 15 M | 688 M | 96 M | 1,034 |
+| Zx.0550_P4 | 0.90 bn | 146 M | 15 M | 741 M | 101 M | 1,439 |
+
+About 70–80% of the BC1 k-mers are in no assembly (the assemblies are other plants), but the placed ones are still 100–1,000 times more per window than the SNP-site k-mers.
+
+*Results.* The placed k-mers follow the calls: a line's reads contain 1.2% of them in windows we call B73, 10.1% in SEG and 17.3% in DONOR (ZEAL's calls: 1.2%, 9.7%, 17.2%). How well each signal separates the classes (AUC; 0.5 = chance, 1 = perfect; median over the 185 lines with ≥ 20 windows of each class, ZEAL's calls as labels; targeted sequencing: 201 two-Mb bins):
+
+| Signal | B73 vs teosinte | SEG vs DONOR (ZEAL het vs hom) | Targeted sequencing, AB vs BB |
+|---|---|---|---|
+| HMM's B73 k-mer score (R) | 0.979 | 0.957 | 0.966 |
+| Placed BC1 k-mers | 0.883 | 0.688 | 0.808 |
+| R + placed together (logistic regression, 5-fold) | — | 0.962 | 0.966 |
+
+Adding the placed k-mers to R gains 0.002 (median) for SEG vs DONOR and nothing on the targeted sequencing; the same in every plant. With many B73 k-mers per window, R already measures the dose close to the limit the labels allow. (Against only the B73 k-mers at the BC1 SNP sites, 1–15 per window, the placed k-mers did add: 0.81 → 0.87; that comparison is in `auc_by_pool_vs_snp_site_b73.tsv`, but it is not what the HMM uses.)
+
+*Conclusion.* Both ways of using the BC1 data, the SNP-site k-mers and all placed k-mers, confirm the k-mer calls independently, and neither improves on the B73 k-mer score the calls are built on. The BC1 data are therefore used as a check, not in the HMM. The assembly-to-B73 tables made here (`asm/*.bins.tsv.gz` on Hazel) are kept for the simulations. Tables: `data/introgression_bc1/bc1_all_pilot/`.
+
+**Files** (`data/introgression_bc1/`): calls `tracts_all.tsv.gz`, `pool_summary.tsv`, `rho_loglik.tsv`; run summaries and per-pool changes in `run/`; pilot in `pilot/`; QTL in `joint_qtl/noperm/`, `assoc_gridlmm_spats/`; checks (targeted sequencing, QTL comparison with fix1 and with ZEAL's QTL, families and years) in `checks/`; the all-k-mer pilot in `bc1_all_pilot/`. Not in the repository: the per-plant window counts (`windows/`, about 90 MB), on Hazel in `/share/maize/ntanduk/kmer/new_model/bc1_full/`.
 
 **How to run** (cluster, from `new_model/bc1/`; each step waits for the one before):
 ```bash

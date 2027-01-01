@@ -1,0 +1,85 @@
+phenotype	trait	calls	lines	threshold_LOD	QTL	QTL_LOD6	highest_LOD
+ZEAL	DTS	SNP calls	1015	3.34	7	3	16.51
+ZEAL	DTS	combined set	1015	3.33	7	3	17.11
+ZEAL	DTS	k-mer	1015	3.4	8	3	16.2
+ZEAL	DTS	k-mer + BC1	1015	3.39	8	3	16.63
+ZEAL	DTA	SNP calls	1015	3.28	5	3	13.38
+ZEAL	DTA	combined set	1015	3.29	5	4	13.79
+ZEAL	DTA	k-mer	1015	3.36	5	3	13.22
+ZEAL	DTA	k-mer + BC1	1015	3.48	4	3	13.64
+ZEAL	PH	SNP calls	1012	3.23	9	3	8.0
+ZEAL	PH	combined set	1012	3.16	10	3	8.05
+ZEAL	PH	k-mer	1012	3.28	9	3	7.97
+ZEAL	PH	k-mer + BC1	1012	3.23	9	3	7.9
+ZEAL	EH	SNP calls	1011	3.34	5	1	6.41
+ZEAL	EH	combined set	1011	3.38	8	1	6.46
+ZEAL	EH	k-mer	1011	3.47	8	1	6.3
+ZEAL	EH	k-mer + BC1	1011	3.53	7	1	6.17
+ZEAL	NBR	SNP calls	1004	3.41	3	1	6.42
+ZEAL	NBR	combined set	1004	3.39	3	1	6.09
+ZEAL	NBR	k-mer	1004	3.36	3	0	5.88
+ZEAL	NBR	k-mer + BC1	1004	3.35	3	0	5.81
+ZEAL	StPi	SNP calls	1016	3.87	4	2	8.39
+ZEAL	StPi	combined set	1016	3.96	5	2	8.18
+ZEAL	StPi	k-mer	1016	4.01	6	2	7.38
+ZEAL	StPi	k-mer + BC1	1016	4.07	5	2	7.8
+ZEAL	LAE	SNP calls	1003	3.36	1	1	6.21
+ZEAL	LAE	combined set	1003	3.36	1	0	5.91
+ZEAL	LAE	k-mer	1003	3.28	2	0	5.91
+ZEAL	LAE	k-mer + BC1	1003	3.39	3	0	5.59
+ZEAL	SL	SNP calls	942	3.34	9	0	5.51
+ZEAL	SL	combined set	942	3.38	9	2	6.54
+ZEAL	SL	k-mer	942	3.4	9	1	6.02
+ZEAL	SL	k-mer + BC1	942	3.35	9	1	6.37
+ZEAL	BL	SNP calls	942	3.33	5	2	7.27
+ZEAL	BL	combined set	942	3.4	5	2	7.26
+ZEAL	BL	k-mer	942	3.48	5	2	7.23
+ZEAL	BL	k-mer + BC1	942	3.45	6	2	7.23
+ZEAL	BW	SNP calls	942	3.52	6	3	8.27
+ZEAL	BW	combined set	942	3.45	6	3	7.95
+ZEAL	BW	k-mer	942	3.45	7	3	8.01
+ZEAL	BW	k-mer + BC1	942	3.44	7	3	7.95
+ZEAL	Kinki	SNP calls	899	3.37	2	1	8.7
+ZEAL	Kinki	combined set	899	3.41	2	1	8.44
+ZEAL	Kinki	k-mer	899	3.51	2	1	8.08
+ZEAL	Kinki	k-mer + BC1	899	3.43	2	1	8.48
+ZEAL	SPAD	SNP calls	1010	3.37	3	0	3.91
+ZEAL	SPAD	combined set	1010	3.56	3	0	4.19
+ZEAL	SPAD	k-mer	1010	3.55	3	0	4.34
+ZEAL	SPAD	k-mer + BC1	1010	3.59	3	0	4.33
+ours	DTS	SNP calls	1013	4.55	2	2	6.69
+ours	DTS	combined set	1013	4.52	2	2	8.0
+ours	DTS	k-mer	1013	4.76	2	2	7.55
+ours	DTS	k-mer + BC1	1013	4.74	2	2	7.76
+ours	DTA	SNP calls	1013	4.18	2	1	6.28
+ours	DTA	combined set	1013	4.15	3	1	6.46
+ours	DTA	k-mer	1013	4.38	1	1	6.44
+ours	DTA	k-mer + BC1	1013	4.35	2	1	6.52
+ours	NBR	SNP calls	1004	3.36	3	1	7.47
+ours	NBR	combined set	1004	3.34	2	1	7.17
+ours	NBR	k-mer	1004	3.36	3	1	7.21
+ours	NBR	k-mer + BC1	1004	3.3	3	1	7.14
+ours	SPAD	SNP calls	1015	3.55	1	0	3.95
+ours	SPAD	combined set	1015	3.39	1	0	3.75
+ours	SPAD	k-mer	1015	3.6	1	0	3.83
+ours	SPAD	k-mer + BC1	1015	3.52	2	0	3.66
+ours	EN	SNP calls	1011	3.63	14	11	15.28
+ours	EN	combined set	1011	3.66	15	12	15.8
+ours	EN	k-mer	1011	3.69	15	12	14.58
+ours	EN	k-mer + BC1	1011	3.63	15	12	14.24
+ours	Prolif	SNP calls	1015	3.81	8	6	14.91
+ours	Prolif	combined set	1015	3.71	9	6	15.14
+ours	Prolif	k-mer	1015	3.85	9	6	15.73
+ours	Prolif	k-mer + BC1	1015	3.83	10	6	15.56
+ours	ASI	SNP calls	1013	3.61	5	2	8.67
+ours	ASI	combined set	1013	3.61	6	3	9.31
+ours	ASI	k-mer	1013	3.62	5	2	9.74
+ours	ASI	k-mer + BC1	1013	3.65	6	3	9.65
+ours, capped	DTS	SNP calls	1013	3.5	7	2	16.4
+ours, capped	DTS	combined set	1013	3.46	7	2	17.08
+ours, capped	DTS	k-mer	1013	3.48	9	3	16.09
+ours, capped	DTS	k-mer + BC1	1013	3.46	10	4	16.62
+ours, capped	DTA	SNP calls	1013	3.42	7	3	13.38
+ours, capped	DTA	combined set	1013	3.57	5	3	13.98
+ours, capped	DTA	k-mer	1013	3.54	6	3	13.61
+ours, capped	DTA	k-mer + BC1	1013	3.57	6	3	14.02

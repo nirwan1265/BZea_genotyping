@@ -14,6 +14,7 @@ This repository goes from raw paired-end reads of **pooled, low-coverage (~0.8×
 - **Donor DNA:** the lines carry 8.0% donor alleles instead of the 12.5% expected; the whole shortfall is in DONOR (homozygous teosinte: 4.93% of the genome vs 9.38% expected), while SEG is as expected (6.24% vs 6.25%). Why: [2.8.1](#281-why-is-there-less-donor-dna-than-expected).
 - **Validation:** targeted sequencing of 83 plots agrees with our calls where it can classify a tract (≥ 1 Mb; three bad samples left out): 96.6% of B73, 95.2% of DONOR and 85.8% of SEG tracts, in every taxon. See [2.9.1](#291-independent-check-targeted-sequencing-of-83-plots).
 - **BC1 teosinte alleles:** k-mers carrying each line's own teosinte alleles (from SNP sites in its BC1 pool) added to the HMM add about 6.8 Gb of low-copy SEG; against targeted sequencing and in the QTL scans the calls are as good as before and as the combined SNP + k-mer set. See [2.14](#214-a-second-signal-teosinte-alleles-from-the-bc1-pools).
+- **RNA-seq test:** in 220 lines with RNA-seq from one plant per line, we estimate that the SNP calls are wrong in 0.66% of the genome, the k-mer calls in 0.30% and the k-mer calls with the BC1 term in 0.22%. See [2.15](#215-testing-the-calls-with-rna-seq).
 - **Packages:** the introgression caller is the Python package [kintro](kintro), and the QTL mapping (Section 3) is the R package [kintroQTL](kintroQTL). Both give the same results as the scripts in `final_script/`.
 - **QTL:** 81 QTL hold in the joint model across 12 traits; 72 of them are also found by a stepwise mixed model. Overview table and every trait: [3.6](#36-results).
 
@@ -76,6 +77,7 @@ This repository goes from raw paired-end reads of **pooled, low-coverage (~0.8×
   - [2.12 Interactive figures (step 23)](#212-interactive-figures-step-23)
   - [2.13 Limitations and future work](#213-limitations-and-future-work)
   - [2.14 A second signal: teosinte alleles from the BC1 pools](#214-a-second-signal-teosinte-alleles-from-the-bc1-pools)
+  - [2.15 Testing the calls with RNA-seq](#215-testing-the-calls-with-rna-seq)
 - **[Section 3 — k-mer ancestry GWAS and joint QTL mapping](#section-3--k-mer-ancestry-gwas-and-joint-qtl-mapping)**
   - [3.1 Combining a k-mer ancestry GWAS with joint QTL mapping](#31-combining-a-k-mer-ancestry-gwas-with-joint-qtl-mapping)
   - [3.2 Phenotypes](#32-phenotypes)
@@ -1296,7 +1298,11 @@ The four agree almost everywhere. The BC1 calls differ from fix1 in 14 bins (9 c
 
 **QTL.** The same scans (steps 25–29, fixed effect TAXON; `new_model/bc1/bc1_7_qtl.sh`) on the BC1 calls: 79 QTL hold in the joint model (fix1: 81), 27 with LOD ≥ 6 (fix1: 26). 72 are found with both call sets, at the same place (median shift 0 Mb; 7 move by more than 2 Mb), with LOD 0.13 higher on average. The 15 found with only one set are all weak (joint LOD 1.5–4.8). The largest change: DTA chr10 rises from LOD 3.7 to 8.1. Per-QTL list: `checks/qtl_compare_fix1.tsv`.
 
-**What it means.** One HMM with both signals gives calls as accurate as the earlier calls and as the combined SNP + k-mer set, with no rules for merging two call sets. The lines are genotyped only by k-mer counting; the teosinte k-mers come from SNP sites found in the BC1 pools. The main results in this README still use the fix1 calls (`data/introgression_fix1/`).
+**What it means.** One HMM with both signals gives calls as accurate as the earlier calls and as the combined SNP + k-mer set, with no rules for merging two call sets. The lines are genotyped only by k-mer counting; the teosinte k-mers come from SNP sites found in the BC1 pools.
+
+There are two complete sets of calls in this repository. The main results in this README use the fix1 calls in `data/introgression_fix1/`, which use only the B73 k-mers. The calls in `data/introgression_bc1/` come from the same HMM with the BC1 term added, so in that set the BC1 data are part of the model. The fix1 window scores are the same as at commit 5c777c7. Anyone who combines our score with SNP reads should use the fix1 score, because the BC1 k-mers count the same teosinte alleles that the SNP calls count.
+
+ZEAL's SNP calls agree with much of the added SEG, but that agreement is not independent support. The BC1 k-mers were made at ZEAL's BC1 SNP sites and are counted in the same reads. The RNA-seq in [2.15](#215-testing-the-calls-with-rna-seq) is the independent test. The reads of 34 lines on plate 12 are also incomplete, because their filtered files stop near the end of the first of two sequencing lanes. ZEAL found this, and these lines still have to be rerun with both lanes.
 
 **Second pilot: all BC1 k-mers, placed through the teosinte assemblies** (`new_model/bc1_all/`). The k-mers above come only from SNP sites (about 1–15 per window) and can only say B73 or teosinte. This pilot asked whether *all* the teosinte k-mers in the BC1 reads, including sequence that B73 lacks, are enough to measure the dose (SEG vs DONOR) better than the B73 k-mer score the HMM uses (R).
 
@@ -1327,7 +1333,7 @@ About 70–80% of the BC1 k-mers are in no assembly (the assemblies are other pl
 
 Adding the placed k-mers to R gains 0.002 (median) for SEG vs DONOR and nothing on the targeted sequencing; the same in every plant. With many B73 k-mers per window, R already measures the dose close to the limit the labels allow. (Against only the B73 k-mers at the BC1 SNP sites, 1–15 per window, the placed k-mers did add: 0.81 → 0.87; that comparison is in `auc_by_pool_vs_snp_site_b73.tsv`, but it is not what the HMM uses.)
 
-*Conclusion.* Both ways of using the BC1 data, the SNP-site k-mers and all placed k-mers, confirm the k-mer calls independently, and neither improves on the B73 k-mer score the calls are built on. The BC1 data are therefore used as a check, not in the HMM. The assembly-to-B73 tables made here (`asm/*.bins.tsv.gz` on Hazel) are kept for the simulations. Tables: `data/introgression_bc1/bc1_all_pilot/`.
+*Conclusion.* The placed k-mers do not measure the dose better than the B73 k-mer score, so this second way of using the BC1 data was not added to the HMM and no calls were made with it. This is only about the placed k-mers. The SNP-site k-mers described above are in the HMM that made the calls in `data/introgression_bc1/`, where they only say B73 or teosinte. The assembly-to-B73 tables made here (`asm/*.bins.tsv.gz` on Hazel) are kept for the simulations. Tables: `data/introgression_bc1/bc1_all_pilot/`.
 
 **Files** (`data/introgression_bc1/`): calls `tracts_all.tsv.gz`, `pool_summary.tsv`, `rho_loglik.tsv`; run summaries and per-pool changes in `run/`; pilot in `pilot/`; QTL in `joint_qtl/noperm/`, `assoc_gridlmm_spats/`; checks (targeted sequencing, QTL comparison with fix1 and with ZEAL's QTL, families and years) in `checks/`; the all-k-mer pilot in `bc1_all_pilot/`. Not in the repository: the per-plant window counts (`windows/`, about 90 MB), on Hazel in `/share/maize/ntanduk/kmer/new_model/bc1_full/`.
 
@@ -1338,6 +1344,57 @@ bash bc1_submit.sh count full     # kmer_env: KMC sets per plant, then every poo
 bash bc1_submit.sh windows full   # python env: counts per window, per plant
 bash bc1_submit.sh hmm full       # python env: HMM with the BC1 term, comparison, calls for all pools (after count has finished: job limit)
 bash bc1_7_qtl.sh                 # GWAS env: QTL scans (25-29); then 'bash bc1_7_qtl.sh families' (step 39)
+```
+
+---
+
+### 2.15 Testing the calls with RNA-seq
+
+We tested the calls with RNA-seq from the 2023 field, because neither the k-mer calls nor ZEAL's SNP calls use these reads. The data are BRB-seq, which reads only the 3' end of each gene. That is enough here, because we only ask whether the reads of a region carry teosinte alleles, and we add up many genes across the region. Each RNA sample comes from one plant of a line, while our calls come from a pool of six other plants.
+
+The RNA samples have names like PN1_SID3, but they are not the DNA samples with the same name. None of the 183 RNA samples that share a name with one of our pools fits that pool best. The RNA plates follow the 2023 field (CLY23_D4, rep 3) in plot order, so the plot number is 6038 plus the SID number. We checked each sample with its genotype, using only the regions where the SNP calls, the k-mer calls and the k-mer calls with the BC1 term agree, so that no call set gains from the matching. Of the 266 samples that could be checked, 239 fit the line of their plot and 27 do not. The 27 were left out. After leaving out noisy DNA pools and lines with more than one sample, 220 lines remain. The key is in `data/introgression_bc1/checks/rnaseq/rna_sample_key.tsv`.
+
+For each of these lines we took the stretches of 0.5 Mb or more where the call sets differ, and asked whether the RNA reads show teosinte there. One plant cannot prove a call, because in a region that truly segregates the plant is sometimes B73. We therefore compared each kind of disagreement with the regions where all sets agree. The RNA shows teosinte in 0.1 to 0.9% of agreed B73 regions, 56 to 68% of agreed segregating regions and 86 to 93% of agreed homozygous regions, and the rate is higher when more SNPs are available. A group of disputed regions that falls between two of these rates is a mixture of the two, and its position gives the share of each.
+
+| SNP calls | k-mer | k-mer + BC1 | Regions | What the RNA-seq suggests | 95% interval |
+|---|---|---|---|---|---|
+| homozygous | segregating | segregating | 327 | 93% are segregating | 74 to 100% |
+| segregating | homozygous | homozygous | 177 | nearly all are homozygous | 87 to 100% |
+| B73 | segregating | segregating | 103 | 90% are teosinte | 73 to 100% |
+| segregating | B73 | segregating | 115 | 76% are teosinte | 59 to 94% |
+| segregating | B73 | B73 | 218 | 42% are teosinte | 32 to 53% |
+| B73 | B73 | segregating | 28 | 48% are teosinte | 15 to 100% |
+
+The BC1 term picks up the SNP-only regions that are more often real, but it still misses some. About half of the regions that only the BC1 term sees look real, and there are only 28 of them.
+
+We then multiplied the length of each kind of disagreement by the share in which a call set is wrong. Places where all sets agree count as right, so these numbers are lower bounds.
+
+| Calls | Genome wrong, region by region | 95% interval | Genome wrong, SNPs added up over all lengths | 95% interval |
+|---|---|---|---|---|
+| ZEAL SNP calls | 0.66% | 0.54 to 0.74 | 0.70% | 0.58 to 0.84 |
+| k-mer (fix1) | 0.30% | 0.22 to 0.42 | 0.34% | 0.24 to 0.46 |
+| k-mer + BC1 | 0.22% | 0.15 to 0.35 | 0.27% | 0.19 to 0.38 |
+| ZEAL combined set (30 December 2026) | 0.22% | 0.15 to 0.34 | 0.38% | 0.28 to 0.50 |
+
+The last two columns ask the same question in a second way. They add up the SNPs of all stretches of a kind, including those under 0.5 Mb, and they use the combined set as it is in its file, while the first way applies its combining rule. Both ways give the k-mer calls fewer errors than the SNP calls and show a gain from the BC1 term. They do not agree on the combined set. It ties with k-mer + BC1 in the first and has more errors in the second, so we do not claim that one is better than the other.
+
+ZEAL made its own RNA-seq test on 428 lines and found the same order, with higher error rates for every set (0.73 to 0.89% for the SNP calls, 0.44 to 0.57% for the k-mer calls, and 0.35 to 0.47% for k-mer + BC1). We do not know yet why our rates are lower. The lines, the matching and the weighting of the regions all differ.
+
+The 220 lines are typical of the clean lines in the middle, but some other lines disagree much more. The SNP calls and k-mer + BC1 differ over 12 Mb in the median tested line, 13 Mb in the other 797 clean lines and 25 Mb in the 86 noisy ones. The largest difference in an untested clean line is 373 Mb.
+
+The targeted sequencing points the same way. In 45 bins of 2 Mb the SNP calls say homozygous and k-mer + BC1 says segregating, and the targeted reads support homozygous in only 15 of them.
+
+The QTL hardly depend on the calls. We ran one scan on the same 1,017 lines and the same phenotypes and changed only the calls. Over 19 scans this gives 94 QTL with the SNP calls, 102 with the combined set, 103 with the k-mer calls and 106 with k-mer + BC1. These differences are too small to rank the sets. The better calls matter when one line is chosen for a gene, not in a scan that averages over about 1,000 lines.
+
+The same comparison showed a problem in our flowering phenotype. A few very late lines, up to 129 days to silking, hide real QTL. With our silking values as they are, this scan finds 2 QTL. When values beyond 3.5 median absolute deviations are set to that limit, as ZEAL does, it finds 10 QTL. The flowering results in Section 3 were made without this limit and have to be rerun.
+
+The scripts are in `new_model/rnaseq_test/` and the tables in `data/introgression_bc1/checks/rnaseq/`. The table `regions_disagree.tsv` lists all 1,801 disputed stretches with the calls of every set and what the RNA-seq says. The RNA genotypes themselves are not in the repository. The ZEAL calls are those of commit 8bf01a2. To run everything again on Hazel, on a compute node with the machine_learning environment active, use these commands.
+
+```bash
+cd /share/maize/ntanduk
+git clone https://github.com/sawers-rellan-labs/zeal_introgression_finder && git -C zeal_introgression_finder checkout 8bf01a2
+cd /share/maize/ntanduk/BZea_genotyping/new_model/rnaseq_test
+bash run_all.sh /rsstu/users/r/rrellan/BZea/brbseq/run_full/results/vcf/snps_pass.vcf.gz /share/maize/ntanduk/zeal_introgression_finder /share/maize/ntanduk/rnaseq_test_work
 ```
 
 ---

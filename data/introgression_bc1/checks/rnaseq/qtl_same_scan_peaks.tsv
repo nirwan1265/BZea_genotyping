@@ -1,0 +1,463 @@
+phenotype	trait	calls	chrom	peak_Mb	LOD	effect_per_teosinte_copy
+ZEAL	DTS	SNP calls	chr1	3.731	3.79	0.455
+ZEAL	DTS	SNP calls	chr4	51.275	3.679	-0.549
+ZEAL	DTS	SNP calls	chr5	218.05	3.396	0.512
+ZEAL	DTS	SNP calls	chr6	179.62	4.726	0.533
+ZEAL	DTS	SNP calls	chr7	183.733	6.588	0.531
+ZEAL	DTS	SNP calls	chr9	7.204	8.442	-0.621
+ZEAL	DTS	SNP calls	chr10	101.232	16.508	1.087
+ZEAL	DTS	combined set	chr1	3.731	3.684	0.452
+ZEAL	DTS	combined set	chr4	48.342	3.526	-0.556
+ZEAL	DTS	combined set	chr5	221.701	3.815	0.517
+ZEAL	DTS	combined set	chr6	180.705	4.071	0.499
+ZEAL	DTS	combined set	chr7	183.733	6.851	0.548
+ZEAL	DTS	combined set	chr9	6.918	8.164	-0.626
+ZEAL	DTS	combined set	chr10	101.502	17.109	1.123
+ZEAL	DTS	k-mer	chr1	3.795	3.822	0.461
+ZEAL	DTS	k-mer	chr4	48.342	3.672	-0.575
+ZEAL	DTS	k-mer	chr5	217.887	3.439	0.513
+ZEAL	DTS	k-mer	chr6	180.705	4.596	0.543
+ZEAL	DTS	k-mer	chr7	183.551	6.952	0.557
+ZEAL	DTS	k-mer	chr8	129.177	3.699	0.527
+ZEAL	DTS	k-mer	chr9	6.562	7.721	-0.611
+ZEAL	DTS	k-mer	chr10	101.502	16.197	1.106
+ZEAL	DTS	k-mer + BC1	chr1	3.795	3.656	0.447
+ZEAL	DTS	k-mer + BC1	chr4	56.77	3.698	-0.626
+ZEAL	DTS	k-mer + BC1	chr5	217.887	3.401	0.506
+ZEAL	DTS	k-mer + BC1	chr6	180.705	4.539	0.539
+ZEAL	DTS	k-mer + BC1	chr7	183.733	6.749	0.549
+ZEAL	DTS	k-mer + BC1	chr8	128.665	3.731	0.529
+ZEAL	DTS	k-mer + BC1	chr9	10.986	8.073	-0.614
+ZEAL	DTS	k-mer + BC1	chr10	101.502	16.629	1.117
+ZEAL	DTA	SNP calls	chr6	178.092	3.517	0.433
+ZEAL	DTA	SNP calls	chr7	183.733	6.355	0.483
+ZEAL	DTA	SNP calls	chr8	128.665	3.769	0.472
+ZEAL	DTA	SNP calls	chr9	7.204	6.878	-0.52
+ZEAL	DTA	SNP calls	chr10	101.232	13.382	0.908
+ZEAL	DTA	combined set	chr7	183.802	6.599	0.495
+ZEAL	DTA	combined set	chr8	128.389	4.13	0.517
+ZEAL	DTA	combined set	chr9	6.783	6.913	-0.537
+ZEAL	DTA	combined set	chr10	101.502	13.791	0.936
+ZEAL	DTA	combined set	chr10	84.343	12.547	0.962
+ZEAL	DTA	k-mer	chr6	180.705	3.525	0.44
+ZEAL	DTA	k-mer	chr7	183.802	6.3	0.489
+ZEAL	DTA	k-mer	chr8	129.308	5.028	0.57
+ZEAL	DTA	k-mer	chr9	6.368	6.935	-0.535
+ZEAL	DTA	k-mer	chr10	101.502	13.223	0.925
+ZEAL	DTA	k-mer + BC1	chr7	183.802	6.328	0.49
+ZEAL	DTA	k-mer + BC1	chr8	128.665	4.98	0.568
+ZEAL	DTA	k-mer + BC1	chr9	6.47	6.793	-0.529
+ZEAL	DTA	k-mer + BC1	chr10	104.086	13.64	0.988
+ZEAL	PH	SNP calls	chr2	1.532	4.288	-3.137
+ZEAL	PH	SNP calls	chr3	13.176	3.623	-3.269
+ZEAL	PH	SNP calls	chr4	197.869	4.163	3.809
+ZEAL	PH	SNP calls	chr5	147.202	3.652	-3.811
+ZEAL	PH	SNP calls	chr6	34.715	4.047	4.01
+ZEAL	PH	SNP calls	chr7	137.404	8.0	-5.492
+ZEAL	PH	SNP calls	chr9	132.363	6.829	4.543
+ZEAL	PH	SNP calls	chr10	96.017	7.333	5.852
+ZEAL	PH	SNP calls	chr10	151.083	3.272	-3.044
+ZEAL	PH	combined set	chr1	184.226	3.38	-3.679
+ZEAL	PH	combined set	chr2	2.232	3.366	-2.686
+ZEAL	PH	combined set	chr3	13.176	3.805	-3.287
+ZEAL	PH	combined set	chr4	197.869	4.004	3.873
+ZEAL	PH	combined set	chr5	116.25	3.773	-4.073
+ZEAL	PH	combined set	chr6	35.408	4.427	4.162
+ZEAL	PH	combined set	chr7	143.097	8.049	-5.753
+ZEAL	PH	combined set	chr9	131.997	7.419	4.612
+ZEAL	PH	combined set	chr10	96.017	7.697	6.104
+ZEAL	PH	combined set	chr10	151.083	3.178	-3.029
+ZEAL	PH	k-mer	chr1	185.276	3.525	-3.839
+ZEAL	PH	k-mer	chr3	13.176	3.844	-3.334
+ZEAL	PH	k-mer	chr4	195.754	3.816	3.805
+ZEAL	PH	k-mer	chr5	118.221	3.996	-4.434
+ZEAL	PH	k-mer	chr6	34.229	5.526	4.915
+ZEAL	PH	k-mer	chr7	137.404	7.973	-5.693
+ZEAL	PH	k-mer	chr9	131.279	6.894	4.477
+ZEAL	PH	k-mer	chr10	84.498	7.178	6.234
+ZEAL	PH	k-mer	chr10	151.101	3.364	-3.136
+ZEAL	PH	k-mer + BC1	chr1	185.276	3.601	-3.881
+ZEAL	PH	k-mer + BC1	chr3	13.176	3.758	-3.294
+ZEAL	PH	k-mer + BC1	chr4	198.13	4.137	3.941
+ZEAL	PH	k-mer + BC1	chr5	118.221	3.967	-4.421
+ZEAL	PH	k-mer + BC1	chr6	34.229	4.9	4.55
+ZEAL	PH	k-mer + BC1	chr7	137.404	7.897	-5.643
+ZEAL	PH	k-mer + BC1	chr9	140.031	7.248	4.542
+ZEAL	PH	k-mer + BC1	chr10	84.343	7.109	6.162
+ZEAL	PH	k-mer + BC1	chr10	151.217	3.409	-3.166
+ZEAL	EH	SNP calls	chr2	25.255	6.406	2.755
+ZEAL	EH	SNP calls	chr4	195.754	3.456	2.348
+ZEAL	EH	SNP calls	chr7	183.802	4.335	2.267
+ZEAL	EH	SNP calls	chr7	136.528	4.171	-2.645
+ZEAL	EH	SNP calls	chr10	90.473	5.942	3.575
+ZEAL	EH	combined set	chr1	21.828	3.407	2.452
+ZEAL	EH	combined set	chr2	25.823	6.455	2.773
+ZEAL	EH	combined set	chr2	83.725	4.319	2.524
+ZEAL	EH	combined set	chr4	195.902	3.78	2.56
+ZEAL	EH	combined set	chr7	124.275	4.436	-2.878
+ZEAL	EH	combined set	chr7	183.733	4.436	2.302
+ZEAL	EH	combined set	chr9	116.867	3.584	2.21
+ZEAL	EH	combined set	chr10	90.328	5.687	3.51
+ZEAL	EH	k-mer	chr2	29.536	6.3	2.731
+ZEAL	EH	k-mer	chr2	83.333	4.443	2.592
+ZEAL	EH	k-mer	chr4	195.982	3.906	2.634
+ZEAL	EH	k-mer	chr6	34.229	3.69	2.687
+ZEAL	EH	k-mer	chr7	183.733	4.408	2.322
+ZEAL	EH	k-mer	chr7	124.749	4.271	-2.955
+ZEAL	EH	k-mer	chr9	116.867	3.551	2.237
+ZEAL	EH	k-mer	chr10	86.322	5.505	3.586
+ZEAL	EH	k-mer + BC1	chr2	29.536	6.167	2.707
+ZEAL	EH	k-mer + BC1	chr2	83.725	4.339	2.563
+ZEAL	EH	k-mer + BC1	chr4	195.902	3.931	2.631
+ZEAL	EH	k-mer + BC1	chr7	183.733	4.458	2.337
+ZEAL	EH	k-mer + BC1	chr7	124.749	4.226	-2.938
+ZEAL	EH	k-mer + BC1	chr9	116.867	3.613	2.261
+ZEAL	EH	k-mer + BC1	chr10	90.473	5.146	3.426
+ZEAL	NBR	SNP calls	chr1	260.171	4.224	-0.141
+ZEAL	NBR	SNP calls	chr1	11.064	4.178	-0.137
+ZEAL	NBR	SNP calls	chr10	99.873	6.418	0.176
+ZEAL	NBR	combined set	chr1	260.171	4.178	-0.142
+ZEAL	NBR	combined set	chr1	8.307	3.89	-0.124
+ZEAL	NBR	combined set	chr10	99.873	6.092	0.174
+ZEAL	NBR	k-mer	chr1	260.171	4.188	-0.144
+ZEAL	NBR	k-mer	chr1	8.173	3.689	-0.12
+ZEAL	NBR	k-mer	chr10	86.322	5.88	0.184
+ZEAL	NBR	k-mer + BC1	chr1	260.213	4.282	-0.145
+ZEAL	NBR	k-mer + BC1	chr1	8.173	3.828	-0.122
+ZEAL	NBR	k-mer + BC1	chr10	93.74	5.805	0.177
+ZEAL	StPi	SNP calls	chr1	80.516	4.884	0.033
+ZEAL	StPi	SNP calls	chr2	20.388	8.394	0.033
+ZEAL	StPi	SNP calls	chr2	63.909	6.019	0.029
+ZEAL	StPi	SNP calls	chr4	241.424	4.899	0.029
+ZEAL	StPi	combined set	chr1	172.752	5.04	0.033
+ZEAL	StPi	combined set	chr2	18.639	8.176	0.033
+ZEAL	StPi	combined set	chr2	63.909	6.463	0.031
+ZEAL	StPi	combined set	chr3	208.036	3.992	0.026
+ZEAL	StPi	combined set	chr4	240.492	5.449	0.031
+ZEAL	StPi	k-mer	chr1	80.516	4.814	0.033
+ZEAL	StPi	k-mer	chr1	171.125	4.61	0.033
+ZEAL	StPi	k-mer	chr2	20.014	7.378	0.031
+ZEAL	StPi	k-mer	chr2	63.909	6.364	0.031
+ZEAL	StPi	k-mer	chr3	208.758	4.056	0.027
+ZEAL	StPi	k-mer	chr4	240.345	5.12	0.03
+ZEAL	StPi	k-mer + BC1	chr1	80.536	4.887	0.033
+ZEAL	StPi	k-mer + BC1	chr2	20.115	7.798	0.032
+ZEAL	StPi	k-mer + BC1	chr2	63.909	6.207	0.03
+ZEAL	StPi	k-mer + BC1	chr3	208.758	4.156	0.027
+ZEAL	StPi	k-mer + BC1	chr4	240.345	5.366	0.031
+ZEAL	LAE	SNP calls	chr2	32.373	6.205	-0.156
+ZEAL	LAE	combined set	chr2	32.373	5.912	-0.151
+ZEAL	LAE	k-mer	chr2	34.181	5.909	-0.156
+ZEAL	LAE	k-mer	chr2	150.283	5.339	-0.148
+ZEAL	LAE	k-mer + BC1	chr2	34.181	5.588	-0.151
+ZEAL	LAE	k-mer + BC1	chr2	150.737	5.373	-0.148
+ZEAL	LAE	k-mer + BC1	chr7	36.347	3.391	-0.133
+ZEAL	SL	SNP calls	chr1	70.427	3.955	0.293
+ZEAL	SL	SNP calls	chr2	6.208	4.127	-0.214
+ZEAL	SL	SNP calls	chr4	201.74	3.664	0.255
+ZEAL	SL	SNP calls	chr5	144.722	4.647	-0.295
+ZEAL	SL	SNP calls	chr5	2.423	4.27	0.255
+ZEAL	SL	SNP calls	chr6	168.22	3.51	-0.257
+ZEAL	SL	SNP calls	chr7	141.208	5.376	-0.306
+ZEAL	SL	SNP calls	chr9	158.376	5.513	-0.253
+ZEAL	SL	SNP calls	chr10	128.669	4.631	0.277
+ZEAL	SL	combined set	chr1	70.427	3.763	0.276
+ZEAL	SL	combined set	chr2	2.89	4.424	-0.207
+ZEAL	SL	combined set	chr2	217.621	3.534	0.224
+ZEAL	SL	combined set	chr4	209.25	3.81	0.268
+ZEAL	SL	combined set	chr5	159.431	6.537	-0.357
+ZEAL	SL	combined set	chr5	2.423	4.037	0.25
+ZEAL	SL	combined set	chr7	141.208	6.465	-0.344
+ZEAL	SL	combined set	chr9	157.275	5.74	-0.257
+ZEAL	SL	combined set	chr10	129.003	5.23	0.301
+ZEAL	SL	k-mer	chr1	70.427	3.994	0.293
+ZEAL	SL	k-mer	chr2	6.035	3.91	-0.204
+ZEAL	SL	k-mer	chr2	217.79	3.433	0.223
+ZEAL	SL	k-mer	chr4	202.625	3.786	0.274
+ZEAL	SL	k-mer	chr5	159.431	5.983	-0.347
+ZEAL	SL	k-mer	chr5	2.6	3.936	0.244
+ZEAL	SL	k-mer	chr7	141.208	6.024	-0.343
+ZEAL	SL	k-mer	chr9	157.305	5.659	-0.256
+ZEAL	SL	k-mer	chr10	127.799	4.978	0.299
+ZEAL	SL	k-mer + BC1	chr1	70.427	3.973	0.293
+ZEAL	SL	k-mer + BC1	chr2	6.259	4.132	-0.21
+ZEAL	SL	k-mer + BC1	chr2	178.541	3.576	0.223
+ZEAL	SL	k-mer + BC1	chr4	205.118	4.093	0.28
+ZEAL	SL	k-mer + BC1	chr5	159.431	6.367	-0.357
+ZEAL	SL	k-mer + BC1	chr5	2.614	3.932	0.244
+ZEAL	SL	k-mer + BC1	chr7	141.208	5.942	-0.337
+ZEAL	SL	k-mer + BC1	chr9	157.174	5.75	-0.258
+ZEAL	SL	k-mer + BC1	chr10	127.799	4.918	0.296
+ZEAL	BL	SNP calls	chr2	17.266	7.273	-1.745
+ZEAL	BL	SNP calls	chr2	45.998	6.588	-1.709
+ZEAL	BL	SNP calls	chr3	201.07	3.703	1.344
+ZEAL	BL	SNP calls	chr4	197.16	5.784	-1.804
+ZEAL	BL	SNP calls	chr7	183.733	4.204	-1.278
+ZEAL	BL	combined set	chr2	19.286	7.262	-1.698
+ZEAL	BL	combined set	chr2	35.198	6.81	-1.736
+ZEAL	BL	combined set	chr3	204.263	3.449	1.346
+ZEAL	BL	combined set	chr4	197.16	5.154	-1.749
+ZEAL	BL	combined set	chr7	183.802	4.159	-1.276
+ZEAL	BL	k-mer	chr1	12.234	3.715	-1.569
+ZEAL	BL	k-mer	chr2	19.286	7.227	-1.703
+ZEAL	BL	k-mer	chr2	35.198	6.816	-1.748
+ZEAL	BL	k-mer	chr4	198.13	5.559	-1.828
+ZEAL	BL	k-mer	chr7	183.802	3.853	-1.247
+ZEAL	BL	k-mer + BC1	chr1	12.294	4.022	-1.613
+ZEAL	BL	k-mer + BC1	chr2	11.02	7.226	-1.636
+ZEAL	BL	k-mer + BC1	chr2	35.198	6.746	-1.733
+ZEAL	BL	k-mer + BC1	chr3	204.263	3.695	1.401
+ZEAL	BL	k-mer + BC1	chr4	214.218	5.294	-1.812
+ZEAL	BL	k-mer + BC1	chr7	183.551	3.859	-1.232
+ZEAL	BW	SNP calls	chr4	237.75	8.013	-0.305
+ZEAL	BW	SNP calls	chr5	38.19	8.268	-0.341
+ZEAL	BW	SNP calls	chr6	147.765	7.154	-0.311
+ZEAL	BW	SNP calls	chr8	33.75	3.966	-0.21
+ZEAL	BW	SNP calls	chr9	159.844	3.808	-0.172
+ZEAL	BW	SNP calls	chr10	149.837	3.668	-0.18
+ZEAL	BW	combined set	chr4	237.75	7.528	-0.296
+ZEAL	BW	combined set	chr5	38.19	7.947	-0.331
+ZEAL	BW	combined set	chr6	147.765	7.529	-0.325
+ZEAL	BW	combined set	chr8	32.746	4.366	-0.232
+ZEAL	BW	combined set	chr9	159.844	3.881	-0.172
+ZEAL	BW	combined set	chr10	149.837	3.501	-0.177
+ZEAL	BW	k-mer	chr4	237.25	7.985	-0.313
+ZEAL	BW	k-mer	chr4	182.647	5.393	-0.265
+ZEAL	BW	k-mer	chr5	41.238	8.01	-0.333
+ZEAL	BW	k-mer	chr6	147.243	7.425	-0.326
+ZEAL	BW	k-mer	chr8	61.733	5.189	-0.256
+ZEAL	BW	k-mer	chr9	159.606	4.033	-0.174
+ZEAL	BW	k-mer	chr10	149.648	4.157	-0.187
+ZEAL	BW	k-mer + BC1	chr4	237.25	7.838	-0.308
+ZEAL	BW	k-mer + BC1	chr5	40.256	7.946	-0.334
+ZEAL	BW	k-mer + BC1	chr6	147.765	6.923	-0.311
+ZEAL	BW	k-mer + BC1	chr8	61.733	5.197	-0.255
+ZEAL	BW	k-mer + BC1	chr8	36.789	5.03	-0.255
+ZEAL	BW	k-mer + BC1	chr9	159.844	3.899	-0.172
+ZEAL	BW	k-mer + BC1	chr10	149.826	3.908	-0.185
+ZEAL	Kinki	SNP calls	chr2	20.645	8.703	0.185
+ZEAL	Kinki	SNP calls	chr5	222.574	4.151	-0.153
+ZEAL	Kinki	combined set	chr2	19.653	8.441	0.185
+ZEAL	Kinki	combined set	chr5	222.224	4.553	-0.156
+ZEAL	Kinki	k-mer	chr2	28.876	8.078	0.178
+ZEAL	Kinki	k-mer	chr5	222.069	4.482	-0.155
+ZEAL	Kinki	k-mer + BC1	chr2	28.876	8.476	0.183
+ZEAL	Kinki	k-mer + BC1	chr5	222.069	4.572	-0.156
+ZEAL	SPAD	SNP calls	chr1	96.351	3.785	-2.756
+ZEAL	SPAD	SNP calls	chr4	52.22	3.908	2.934
+ZEAL	SPAD	SNP calls	chr9	30.079	3.875	2.198
+ZEAL	SPAD	combined set	chr1	96.351	3.748	-2.753
+ZEAL	SPAD	combined set	chr4	52.22	3.94	3.008
+ZEAL	SPAD	combined set	chr9	25.109	4.187	2.214
+ZEAL	SPAD	k-mer	chr1	96.351	4.342	-2.989
+ZEAL	SPAD	k-mer	chr4	52.22	3.82	2.986
+ZEAL	SPAD	k-mer	chr9	25.109	4.199	2.224
+ZEAL	SPAD	k-mer + BC1	chr1	96.172	4.121	-2.884
+ZEAL	SPAD	k-mer + BC1	chr4	49.934	3.743	2.936
+ZEAL	SPAD	k-mer + BC1	chr9	22.829	4.332	2.246
+ours	DTS	SNP calls	chr5	221.701	6.217	1.017
+ours	DTS	SNP calls	chr10	111.605	6.687	1.072
+ours	DTS	combined set	chr5	221.701	8.001	1.172
+ours	DTS	combined set	chr10	101.232	6.772	1.089
+ours	DTS	k-mer	chr5	221.752	7.554	1.126
+ours	DTS	k-mer	chr10	112.976	6.725	1.148
+ours	DTS	k-mer + BC1	chr5	221.701	7.759	1.177
+ours	DTS	k-mer + BC1	chr10	112.37	6.9	1.139
+ours	DTA	SNP calls	chr5	191.356	4.22	0.969
+ours	DTA	SNP calls	chr10	101.232	6.276	0.921
+ours	DTA	combined set	chr5	221.701	4.499	0.778
+ours	DTA	combined set	chr5	191.356	4.246	0.99
+ours	DTA	combined set	chr10	101.232	6.463	0.951
+ours	DTA	k-mer	chr10	112.976	6.437	1.004
+ours	DTA	k-mer + BC1	chr5	221.701	4.554	0.797
+ours	DTA	k-mer + BC1	chr10	112.099	6.524	0.991
+ours	NBR	SNP calls	chr1	11.064	4.04	-0.13
+ours	NBR	SNP calls	chr1	260.308	3.428	-0.122
+ours	NBR	SNP calls	chr10	99.873	7.466	0.184
+ours	NBR	combined set	chr1	11.064	3.94	-0.131
+ours	NBR	combined set	chr10	99.873	7.175	0.183
+ours	NBR	k-mer	chr1	12.234	3.697	-0.129
+ours	NBR	k-mer	chr1	262.581	3.528	-0.125
+ours	NBR	k-mer	chr10	97.75	7.21	0.191
+ours	NBR	k-mer + BC1	chr1	10.465	3.593	-0.122
+ours	NBR	k-mer + BC1	chr1	262.581	3.527	-0.124
+ours	NBR	k-mer + BC1	chr10	98.13	7.143	0.19
+ours	SPAD	SNP calls	chr10	145.691	3.955	1.487
+ours	SPAD	combined set	chr10	145.691	3.754	1.466
+ours	SPAD	k-mer	chr10	145.678	3.835	1.49
+ours	SPAD	k-mer + BC1	chr1	24.744	3.642	-1.706
+ours	SPAD	k-mer + BC1	chr10	145.691	3.656	1.451
+ours	EN	SNP calls	chr1	22.256	11.43	0.2
+ours	EN	SNP calls	chr1	50.923	7.922	0.171
+ours	EN	SNP calls	chr2	18.391	15.282	0.196
+ours	EN	SNP calls	chr2	191.747	12.183	0.19
+ours	EN	SNP calls	chr2	11.662	11.906	0.17
+ours	EN	SNP calls	chr3	12.559	4.749	0.111
+ours	EN	SNP calls	chr3	175.409	3.699	0.1
+ours	EN	SNP calls	chr4	167.727	13.761	0.222
+ours	EN	SNP calls	chr4	99.234	9.656	0.216
+ours	EN	SNP calls	chr4	207.491	6.733	0.156
+ours	EN	SNP calls	chr7	143.097	9.184	0.178
+ours	EN	SNP calls	chr8	25.328	6.317	0.147
+ours	EN	SNP calls	chr9	19.315	6.697	0.126
+ours	EN	SNP calls	chr10	143.613	4.253	0.102
+ours	EN	combined set	chr1	22.256	12.217	0.208
+ours	EN	combined set	chr1	50.923	8.487	0.183
+ours	EN	combined set	chr2	18.899	15.8	0.198
+ours	EN	combined set	chr2	204.604	12.529	0.181
+ours	EN	combined set	chr2	11.662	11.82	0.172
+ours	EN	combined set	chr3	12.559	4.908	0.111
+ours	EN	combined set	chr3	175.409	3.796	0.103
+ours	EN	combined set	chr4	167.051	14.23	0.227
+ours	EN	combined set	chr4	183.572	12.278	0.209
+ours	EN	combined set	chr4	110.725	9.511	0.214
+ours	EN	combined set	chr7	143.097	9.754	0.187
+ours	EN	combined set	chr7	165.106	8.174	0.164
+ours	EN	combined set	chr8	36.249	6.454	0.154
+ours	EN	combined set	chr9	19.061	6.436	0.124
+ours	EN	combined set	chr10	143.709	4.29	0.101
+ours	EN	k-mer	chr1	21.137	12.564	0.215
+ours	EN	k-mer	chr1	51.262	8.123	0.18
+ours	EN	k-mer	chr1	59.247	6.728	0.167
+ours	EN	k-mer	chr2	18.371	14.583	0.193
+ours	EN	k-mer	chr2	205.006	12.939	0.186
+ours	EN	k-mer	chr3	12.559	4.701	0.11
+ours	EN	k-mer	chr3	175.409	4.184	0.109
+ours	EN	k-mer	chr4	167.051	13.421	0.224
+ours	EN	k-mer	chr4	183.572	11.8	0.207
+ours	EN	k-mer	chr4	119.249	10.979	0.241
+ours	EN	k-mer	chr4	211.251	6.477	0.162
+ours	EN	k-mer	chr7	143.408	10.161	0.192
+ours	EN	k-mer	chr8	36.789	6.288	0.157
+ours	EN	k-mer	chr9	19.325	6.567	0.125
+ours	EN	k-mer	chr10	143.709	3.843	0.097
+ours	EN	k-mer + BC1	chr1	22.768	12.357	0.209
+ours	EN	k-mer + BC1	chr1	51.059	8.193	0.18
+ours	EN	k-mer + BC1	chr2	18.899	14.245	0.189
+ours	EN	k-mer + BC1	chr2	191.939	12.246	0.19
+ours	EN	k-mer + BC1	chr3	12.466	4.833	0.111
+ours	EN	k-mer + BC1	chr3	175.409	3.848	0.104
+ours	EN	k-mer + BC1	chr4	167.051	13.447	0.224
+ours	EN	k-mer + BC1	chr4	183.572	12.156	0.209
+ours	EN	k-mer + BC1	chr4	119.249	11.08	0.241
+ours	EN	k-mer + BC1	chr4	91.236	10.272	0.233
+ours	EN	k-mer + BC1	chr4	211.251	6.308	0.157
+ours	EN	k-mer + BC1	chr7	143.097	9.754	0.186
+ours	EN	k-mer + BC1	chr8	36.789	6.655	0.16
+ours	EN	k-mer + BC1	chr9	19.325	6.965	0.129
+ours	EN	k-mer + BC1	chr10	143.846	3.968	0.098
+ours	Prolif	SNP calls	chr1	23.241	14.911	0.209
+ours	Prolif	SNP calls	chr2	209.692	8.672	0.135
+ours	Prolif	SNP calls	chr2	9.336	4.99	0.096
+ours	Prolif	SNP calls	chr3	12.559	11.888	0.162
+ours	Prolif	SNP calls	chr4	178.871	12.999	0.207
+ours	Prolif	SNP calls	chr4	169.352	12.839	0.202
+ours	Prolif	SNP calls	chr4	87.164	8.413	0.181
+ours	Prolif	SNP calls	chr9	32.282	4.589	0.099
+ours	Prolif	combined set	chr1	22.768	15.143	0.21
+ours	Prolif	combined set	chr2	209.692	8.33	0.134
+ours	Prolif	combined set	chr2	9.336	5.14	0.097
+ours	Prolif	combined set	chr3	12.559	12.69	0.164
+ours	Prolif	combined set	chr4	169.352	12.715	0.201
+ours	Prolif	combined set	chr4	178.871	12.551	0.204
+ours	Prolif	combined set	chr4	92.31	8.382	0.181
+ours	Prolif	combined set	chr7	144.853	4.1	0.11
+ours	Prolif	combined set	chr9	32.282	4.353	0.096
+ours	Prolif	k-mer	chr1	23.241	15.729	0.22
+ours	Prolif	k-mer	chr2	205.065	9.085	0.136
+ours	Prolif	k-mer	chr2	33.151	5.834	0.116
+ours	Prolif	k-mer	chr3	12.466	12.834	0.165
+ours	Prolif	k-mer	chr4	168.716	12.363	0.199
+ours	Prolif	k-mer	chr4	178.367	11.892	0.198
+ours	Prolif	k-mer	chr4	120.814	9.462	0.204
+ours	Prolif	k-mer	chr7	142.246	4.549	0.113
+ours	Prolif	k-mer	chr9	31.703	4.603	0.103
+ours	Prolif	k-mer + BC1	chr1	23.241	15.562	0.218
+ours	Prolif	k-mer + BC1	chr2	196.913	8.311	0.136
+ours	Prolif	k-mer + BC1	chr2	32.918	5.502	0.113
+ours	Prolif	k-mer + BC1	chr2	9.455	5.354	0.098
+ours	Prolif	k-mer + BC1	chr3	12.559	12.569	0.164
+ours	Prolif	k-mer + BC1	chr4	168.716	12.249	0.199
+ours	Prolif	k-mer + BC1	chr4	182.186	12.051	0.196
+ours	Prolif	k-mer + BC1	chr4	120.814	9.678	0.206
+ours	Prolif	k-mer + BC1	chr7	142.246	4.938	0.118
+ours	Prolif	k-mer + BC1	chr9	31.703	4.708	0.103
+ours	ASI	SNP calls	chr1	4.151	5.055	0.26
+ours	ASI	SNP calls	chr2	25.255	4.927	-0.225
+ours	ASI	SNP calls	chr4	46.893	5.86	-0.344
+ours	ASI	SNP calls	chr5	217.887	8.349	0.399
+ours	ASI	SNP calls	chr7	168.521	8.67	-0.342
+ours	ASI	combined set	chr1	4.304	5.125	0.261
+ours	ASI	combined set	chr2	25.823	4.86	-0.225
+ours	ASI	combined set	chr4	46.893	5.607	-0.344
+ours	ASI	combined set	chr5	217.887	8.513	0.399
+ours	ASI	combined set	chr5	214.824	7.906	0.407
+ours	ASI	combined set	chr7	167.992	9.315	-0.353
+ours	ASI	k-mer	chr1	4.291	5.506	0.273
+ours	ASI	k-mer	chr2	25.823	4.928	-0.228
+ours	ASI	k-mer	chr4	57.231	5.372	-0.39
+ours	ASI	k-mer	chr5	217.887	8.656	0.404
+ours	ASI	k-mer	chr7	167.287	9.744	-0.371
+ours	ASI	k-mer + BC1	chr1	4.3	5.5	0.273
+ours	ASI	k-mer + BC1	chr2	25.823	4.971	-0.227
+ours	ASI	k-mer + BC1	chr4	66.582	5.422	-0.368
+ours	ASI	k-mer + BC1	chr5	214.619	8.564	0.425
+ours	ASI	k-mer + BC1	chr5	217.887	8.388	0.396
+ours	ASI	k-mer + BC1	chr7	167.212	9.648	-0.369
+ours, capped	DTS	SNP calls	chr1	3.731	3.747	0.43
+ours, capped	DTS	SNP calls	chr4	51.275	5.255	-0.631
+ours, capped	DTS	SNP calls	chr5	218.05	3.786	0.519
+ours, capped	DTS	SNP calls	chr6	179.62	4.347	0.485
+ours, capped	DTS	SNP calls	chr7	183.733	5.469	0.461
+ours, capped	DTS	SNP calls	chr9	7.204	8.89	-0.608
+ours, capped	DTS	SNP calls	chr10	101.232	16.4	1.029
+ours, capped	DTS	combined set	chr1	3.731	3.625	0.426
+ours, capped	DTS	combined set	chr4	48.342	5.201	-0.65
+ours, capped	DTS	combined set	chr5	221.701	4.258	0.524
+ours, capped	DTS	combined set	chr6	181.206	3.776	0.457
+ours, capped	DTS	combined set	chr7	183.733	5.714	0.477
+ours, capped	DTS	combined set	chr9	7.271	8.745	-0.611
+ours, capped	DTS	combined set	chr10	101.502	17.076	1.066
+ours, capped	DTS	k-mer	chr1	3.796	3.84	0.439
+ours, capped	DTS	k-mer	chr4	56.77	5.509	-0.761
+ours, capped	DTS	k-mer	chr5	217.887	3.961	0.528
+ours, capped	DTS	k-mer	chr6	180.705	4.197	0.492
+ours, capped	DTS	k-mer	chr7	183.551	5.943	0.491
+ours, capped	DTS	k-mer	chr8	129.177	3.854	0.512
+ours, capped	DTS	k-mer	chr9	6.368	8.144	-0.598
+ours, capped	DTS	k-mer	chr9	52.767	6.721	-0.562
+ours, capped	DTS	k-mer	chr10	101.502	16.086	1.047
+ours, capped	DTS	k-mer + BC1	chr1	3.798	3.679	0.425
+ours, capped	DTS	k-mer + BC1	chr4	56.77	5.527	-0.739
+ours, capped	DTS	k-mer + BC1	chr5	217.887	3.956	0.524
+ours, capped	DTS	k-mer + BC1	chr6	180.705	4.162	0.49
+ours, capped	DTS	k-mer + BC1	chr7	183.733	5.766	0.483
+ours, capped	DTS	k-mer + BC1	chr8	128.665	3.977	0.52
+ours, capped	DTS	k-mer + BC1	chr9	10.986	8.677	-0.607
+ours, capped	DTS	k-mer + BC1	chr9	42.251	6.896	-0.559
+ours, capped	DTS	k-mer + BC1	chr10	101.502	16.615	1.061
+ours, capped	DTS	k-mer + BC1	chr10	112.37	15.794	1.066
+ours, capped	DTA	SNP calls	chr3	226.462	3.487	0.382
+ours, capped	DTA	SNP calls	chr6	178.092	3.509	0.416
+ours, capped	DTA	SNP calls	chr7	183.733	5.086	0.419
+ours, capped	DTA	SNP calls	chr8	128.665	4.168	0.479
+ours, capped	DTA	SNP calls	chr9	7.204	7.433	-0.522
+ours, capped	DTA	SNP calls	chr10	101.232	13.38	0.875
+ours, capped	DTA	SNP calls	chr10	84.343	12.255	0.892
+ours, capped	DTA	combined set	chr7	183.733	5.32	0.432
+ours, capped	DTA	combined set	chr8	128.389	4.521	0.521
+ours, capped	DTA	combined set	chr9	7.271	7.474	-0.531
+ours, capped	DTA	combined set	chr10	101.502	13.981	0.907
+ours, capped	DTA	combined set	chr10	84.343	12.757	0.934
+ours, capped	DTA	k-mer	chr3	225.591	3.608	0.393
+ours, capped	DTA	k-mer	chr7	183.551	5.216	0.431
+ours, capped	DTA	k-mer	chr8	129.102	5.381	0.567
+ours, capped	DTA	k-mer	chr9	6.368	7.47	-0.536
+ours, capped	DTA	k-mer	chr10	104.086	13.606	0.952
+ours, capped	DTA	k-mer	chr10	84.343	12.145	0.927
+ours, capped	DTA	k-mer + BC1	chr3	225.396	3.805	0.403
+ours, capped	DTA	k-mer + BC1	chr7	183.733	5.051	0.424
+ours, capped	DTA	k-mer + BC1	chr8	128.665	5.392	0.569
+ours, capped	DTA	k-mer + BC1	chr9	10.986	7.319	-0.522
+ours, capped	DTA	k-mer + BC1	chr10	104.086	14.019	0.964
+ours, capped	DTA	k-mer + BC1	chr10	84.343	12.611	0.937

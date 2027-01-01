@@ -1,0 +1,17 @@
+SNP_fix1_BC1	weighted_by	regions	lines	rna_shows_teosinte	share_of	share	low95	high95
+SEG / B73 / B73	region	218	97	0.261	teosinte	0.425	0.316	0.531
+SEG / B73 / SEG	region	115	61	0.461	teosinte	0.764	0.588	0.939
+B73 / SEG / SEG	region	103	67	0.544	teosinte	0.895	0.728	1.053
+HOM / SEG / SEG	region	327	129	0.627	segregating	0.927	0.74	1.13
+SEG / HOM / HOM	region	177	90	0.915	homozygous	1.064	0.871	1.24
+B73 / B73 / SEG	region	28	21	0.286	teosinte	0.481	0.148	0.999
+HOM / B73 / B73	region	41	31	0.268	teosinte	0.299	0.153	0.479
+B73 / HOM / HOM	region	16	14	0.875	teosinte	0.97	0.755	1.121
+SEG / B73 / B73	Mb	218	97	0.365	teosinte	0.562	0.346	0.742
+SEG / B73 / SEG	Mb	115	61	0.532	teosinte	0.839	0.588	1.027
+B73 / SEG / SEG	Mb	103	67	0.569	teosinte	0.863	0.52	1.178
+HOM / SEG / SEG	Mb	327	129	0.674	segregating	0.918	0.621	1.25
+SEG / HOM / HOM	Mb	177	90	0.89	homozygous	0.902	0.527	1.167
+B73 / B73 / SEG	Mb	28	21	0.361	teosinte	0.592	0.185	1.135
+HOM / B73 / B73	Mb	41	31	0.195	teosinte	0.213	0.054	0.477
+B73 / HOM / HOM	Mb	16	14	0.91	teosinte	0.987	0.774	1.099

@@ -1,0 +1,10 @@
+calls	pct_genome_wrong	low95	high95	wrong_Mb_per_line
+snp	0.661	0.539	0.741	13.916
+fix1	0.301	0.223	0.423	6.329
+bc1	0.224	0.15	0.347	4.722
+comb	0.22	0.154	0.342	4.624
+snp minus bc1	0.437	0.201	0.583	9.194
+snp minus fix1	0.361	0.119	0.517	7.586
+fix1 minus bc1	0.076	0.023	0.115	1.608
+comb minus bc1	-0.005	-0.095	0.106	-0.098
+snp minus comb	0.442	0.237	0.539	9.292

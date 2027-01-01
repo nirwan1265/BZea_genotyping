@@ -1,0 +1,22 @@
+stretches	calls	pct_genome_wrong	low95	high95	wrong_Mb_per_line
+0.5 Mb or more	snp	0.669	0.541	0.791	14.094
+0.5 Mb or more	fix1	0.305	0.203	0.43	6.425
+0.5 Mb or more	bc1	0.235	0.152	0.346	4.951
+0.5 Mb or more	comb	0.342	0.248	0.464	7.2
+0.5 Mb or more	snp minus bc1	0.434	0.271	0.564	9.144
+0.5 Mb or more	fix1 minus bc1	0.07	0.004	0.145	1.474
+0.5 Mb or more	comb minus bc1	0.107	0.047	0.162	2.249
+under 0.5 Mb	snp	0.033	0.025	0.041	0.698
+under 0.5 Mb	fix1	0.03	0.023	0.038	0.624
+under 0.5 Mb	bc1	0.03	0.022	0.038	0.622
+under 0.5 Mb	comb	0.034	0.025	0.042	0.708
+under 0.5 Mb	snp minus bc1	0.004	-0.01	0.015	0.076
+under 0.5 Mb	fix1 minus bc1	0.0	-0.005	0.006	0.002
+under 0.5 Mb	comb minus bc1	0.004	-0.01	0.015	0.086
+all lengths	snp	0.702	0.582	0.838	14.792
+all lengths	fix1	0.335	0.236	0.455	7.049
+all lengths	bc1	0.265	0.185	0.376	5.573
+all lengths	comb	0.375	0.275	0.504	7.908
+all lengths	snp minus bc1	0.438	0.283	0.567	9.219
+all lengths	fix1 minus bc1	0.07	0.007	0.146	1.475
+all lengths	comb minus bc1	0.111	0.048	0.163	2.335
